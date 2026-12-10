@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gryffindor Checklist</title>
+<link rel="preconnect" href="https://www.gstatic.com">
+<style>
+:root{--g:#e0b34f;--tx:#f3e7da;--mu:#b8a0b0;--cd:#430f1c;--ln:#6b2335;--nv:#0a0f2b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:16px/1.45 system-ui,-apple-system,sans-serif;background:linear-gradient(#0000,#16050b 85%) fixed,repeating-conic-gradient(#4a1521 0 25%,#3b0e19 0 50%) 0 0/56px 56px fixed #2a0a12;padding-bottom:100px;min-height:100vh}
+main{max-width:640px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;color:var(--g);font-weight:600;margin:.3em 0}
+h1{font-size:2rem}h2{font-size:1.5rem}
+.hd{text-align:center;margin:8px 0 18px}
+.ic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#8a3fd0,#c0399a);font-size:34px}
+.sub,.mu{color:var(--mu)}.sub{font-style:italic}.mu{font-size:14px}.gd{color:var(--g);font-weight:600}
+.c{background:var(--cd);border:1px solid var(--ln);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0006}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar{height:10px;background:#1c0610;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--g);border-radius:6px;transition:width .5s}
+button{background:var(--g);color:#2a0a12;border:0;border-radius:14px;padding:12px 18px;font:600 16px system-ui;cursor:pointer}
+button.s{background:#3a1626;color:var(--g)}button:disabled{opacity:.5}
+input,textarea{width:100%;background:#0b1230;color:var(--tx);border:1px solid #2a2f5a;border-radius:14px;padding:12px;font:inherit}
+a{color:var(--g);cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--nv);border-top:1px solid #1d2552;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:10px 0;font-size:12px;color:#8f95c2}
+nav a.on{color:var(--g)}nav b{display:block;font-size:24px;font-weight:400}
+.sc{min-width:150px;background:linear-gradient(#0f2c4d,#0a1a33);border:1px solid #1f4a6d;border-radius:20px;padding:12px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal div{border:1px solid var(--ln);border-radius:12px;min-height:58px;padding:4px 6px;background:#2a0b17;font-weight:700;cursor:pointer}
+.cal small{display:block;color:var(--mu);font-weight:400;font-size:11px}
+.cal .sa{background:#5e2b2c;border-color:var(--g)}.cal .fr{border-color:#1f7a5a}
+#sky{position:relative;height:340px;border-radius:24px;border:1px solid var(--ln);background:linear-gradient(#050a1c,#1a3558);overflow:hidden}
+.lv{position:absolute;left:0;right:0;border-top:1px dashed #ffffff30;font-size:12px;color:#b9c3dd;padding-left:12px}
+.ball{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(#ffe9a8,#e0b34f);transform:translate(-50%,50%);animation:fl 3s ease-in-out infinite}
+.ball:before,.ball:after{content:"";position:absolute;top:8px;width:20px;height:9px;border-radius:50%;background:#fff8}
+.ball:before{right:80%}.ball:after{left:80%}
+.me{width:40px;height:40px;box-shadow:0 0 24px #e0b34f}.me:before,.me:after{top:14px}
+@keyframes fl{50%{margin-bottom:8px}}
+.bd{display:inline-block;background:#2a0b17;border:1px solid var(--ln);border-radius:20px;padding:4px 10px;margin:3px 2px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.ball{animation:none}}
+</style></head><body>
+<main id="m"></main><nav id="n"></nav>
+<script type="module">
+// ===== НАСТРОЙКИ =====
+const CFG={apiKey:"AIzaSyApjil0kSMF_v4F54W-PdRxlrpgTIX2pUw",authDomain:"gryffindor-checklis.firebaseapp.com",projectId:"gryffindor-checklis",appId:"1:345823208242:web:cf565b41a618841ee46d2b"};
+const HOST="anelsagintay@gmail.com",START="2026-12-09";
+// =====================
+const $=s=>document.querySelector(s),
+esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
+today=()=>new Date().toLocaleDateString("sv"),
+wk=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString("sv")};
+const DEF=[["Zikr 2",100,1],["Kitap",300,0],["Journal",12,0],["Vision",12,0]].map(([title,target,daily],o)=>({id:"d"+o,title,target,daily:!!daily,o}));
+const LV=["Beginner","Consistent","Dedicated","Devoted","Excellent"],lvl=p=>Math.min(5,Math.floor(p/20)+1),AV=["☪️","✦","☾","❂","✺"];
+const T=[["c","✅","Checklist"],["j","📖","Journal"],["k","📆","Calendar"],["u","✦","Community"],["v","☾","Vision"],["p","◉","Profile"]];
+const MO=[["Rajab","2026-12-10"],["Sha'ban","2027-01-09"],["Ramadan","2027-02-08"]];
+const SN=[[0,[1,2],"🏮","Laylat al-Ragha'ib","Рагаиб туні","A blessed night at the start of Rajab."],[0,[26,27],"🌙","Laylat al-Mi'raj","Миғраж туні","A blessed night remembering the Prophet's Night Journey."],[1,[14,15],"🌕","Laylat al-Bara'ah","Бараат туні","A night for prayer and seeking forgiveness."],[2,[26,27],"☀️","Laylat al-Qadr","Қадір түні","The Night of Power, better than a thousand months."]];
+const mdate=(m,d)=>new Date(+new Date(MO[m][1]+"T00:00:00")+(d-1)*864e5),fm=d=>d.toLocaleDateString("en",{month:"short",day:"numeric"});
+let F,auth,db,S={user:null,deeds:DEF,data:{done:{},mine:[],av:0},posts:[],users:[],visions:[],vision:"",tab:"c",mon:0,sel:null,err:""};
+try{Object.assign(S.data,JSON.parse(localStorage.gc||"{}"))}catch{}
+const host=()=>S.user?.email===HOST,all=()=>S.deeds.concat(S.data.mine||[]),
+units=k=>Object.values(S.data.done[k]||{}).reduce((a,b)=>a+b,0),
+val=d=>d.daily?(S.data.done[today()]?.[d.id]||0):Object.values(S.data.done).reduce((a,x)=>a+(x[d.id]||0),0);
+function pct(){const days=Math.max(1,Math.floor((new Date(today())-new Date(START))/864e5)+1);let tot=0,got=0;
+  for(const d of all()){if(d.daily){for(let i=0;i<days;i++){const k=new Date(+new Date(START)+i*864e5).toISOString().slice(0,10);tot+=d.target;got+=Math.min(S.data.done[k]?.[d.id]||0,d.target)}}
+  else{tot+=d.target;got+=Math.min(Object.values(S.data.done).reduce((a,x)=>a+(x[d.id]||0),0),d.target)}}
+  return tot?Math.round(100*got/tot):0}
+function st(){const D=S.data.done,act=k=>units(k)>0;let s=0,d=new Date();if(!act(today()))d.setDate(d.getDate()-1);
+  while(act(d.toLocaleDateString("sv"))){s++;d.setDate(d.getDate()-1)}
+  let w=0;for(let i=0;i<=(new Date().getDay()+6)%7;i++){const x=new Date();x.setDate(x.getDate()-i);w+=units(x.toLocaleDateString("sv"))}
+  return{s,w,tot:Object.keys(D).reduce((a,k)=>a+units(k),0),td:units(today()),ad:Object.keys(D).filter(act).length}}
+async function save(){localStorage.gc=JSON.stringify(S.data);render();if(!db)return;const p=pct();
+  await F.setDoc(F.doc(db,"data",S.user.uid),{done:S.data.done,mine:S.data.mine||[],av:S.data.av||0});
+  await F.setDoc(F.doc(db,"users",S.user.uid),{pct:p,pts:st().tot,av:S.data.av||0})}
+const row=d=>{const v=val(d),pc=Math.min(100,Math.round(100*v/d.target)),td=S.data.done[today()]?.[d.id]||0,mine=String(d.id).startsWith("m");
+  return`<div class=c><div class=row><b>${esc(d.title)}${d.daily?" · daily":""}</b><span class=gd>${v}/${d.target} — ${pc}%</span></div><div class=bar><i style="width:${pc}%"></i></div><div class=row><span class=mu>left ${Math.max(0,d.target-v)} · today ${td}${mine?` · <a onclick="A.rm('${d.id}')">remove</a>`:""}</span><span class=row style="gap:8px;flex-wrap:nowrap"><button class=s onclick="A.add('${d.id}',-1)">−</button><input id="n_${d.id}" type=number value=1 min=1 style="width:72px"><button onclick="A.add('${d.id}',1)">+ Add</button></span></div></div>`};
+const V={
+c(){const p=pct(),x=st();return`<div class=hd><div class=ic>☪️</div><h1>Gryffindor Checklist</h1><div class=sub>“Small consistent deeds are beloved to Allah.”</div></div>
+<div class=c><div class=row><b class=gd style="font-size:1.3rem">${p}% of the challenge</b><b class=gd>${x.tot} total pts</b></div><div class=bar><i style="width:${p}%"></i></div><div class=mu>Today: ${x.td} · This week: ${x.w} units · Days active: ${x.ad}/90 · Streak: ${x.s} 🔥</div></div>`+
+  all().map(row).join("")+`<p class=mu>Enter the amount you did today and press + Add; totals add up automatically. − undoes that amount from today. Daily deeds restart every day; the overall percentage counts the whole challenge.</p>
+<div class=c><b class=gd>My own deed</b><input id=mt placeholder="Name of your deed" style="margin:8px 0"><input id=mg type=number min=1 placeholder="Target number (optional)"><p><button onclick="A.mine()">+ Add my deed</button></p></div>`},
+j(){return`<div class=hd><div class=ic style="background:none">📖</div><h1>Journal</h1><div class=sub>One article each week. Read it, do the tasks, reflect.</div></div>`+
+  (host()?`<div class=c><b class=gd>New post</b><textarea id=pt rows=3 placeholder="Text" style="margin:8px 0"></textarea><input id=pl placeholder="Link (optional)" style="margin-bottom:8px"><input id=pf type=file accept="image/*"><p><button id=pb onclick="A.post()">Send</button></p></div>`:"")+
+  (S.posts.length?S.posts.map(p=>`<div class=c>${/^data:image\//.test(p.img||"")?`<img src="${p.img}" alt="" style="width:100%;border-radius:14px">`:""}<div style="white-space:pre-wrap;margin-top:8px">${esc(p.text)}</div>${p.link?`<p><a href="${esc(p.link)}" target=_blank rel=noopener>Open link</a></p>`:""}<div class=mu>${new Date(p.ts).toLocaleDateString("en")}${host()?` · <a onclick="A.dp('${p.id}')">delete</a>`:""}</div></div>`).join(""):`<div class=c>The first article will appear here soon, in shaa Allah.</div>`)},
+k(){const m=S.mon,off=(mdate(m,1).getDay()+6)%7,n=new Date(today()+"T00:00:00"),
+  nx=SN.map(s=>({s,dt:mdate(s[0],s[1][0])})).filter(o=>o.dt>=n).sort((a,b)=>a.dt-b.dt)[0],dd=o=>Math.round((o.dt-n)/864e5);
+  let g="MTWTFSS".split("").map(l=>`<span class=mu style="text-align:center">${l}</span>`).join("")+"<i></i>".repeat(off);
+  for(let d=1;d<=30;d++){const dt=mdate(m,d),sn=SN.find(s=>s[0]==m&&s[1].includes(d));g+=`<div class="${sn?"sa ":""}${dt.getDay()==5?"fr":""}" onclick="A.sel(${m},${d})">${d}${sn?" "+sn[2]:""}<small>${dt.getDate()}/${dt.getMonth()+1}</small></div>`}
+  let det="";if(S.sel){const[sm,sd]=S.sel,sn=SN.find(s=>s[0]==sm&&s[1].includes(sd)),dt=mdate(sm,sd);
+    det=`<div class=c><b class=gd>${sd} ${MO[sm][0]} · ${dt.toLocaleDateString("en",{weekday:"short",month:"short",day:"2-digit",year:"numeric"})}</b>${dt.getDay()==5?"<p>Friday (Jumu’ah) — a blessed day.</p>":""}${sn?`<div style="text-align:center;font-size:54px">${sn[2]}</div><h2 style="text-align:center">${sn[3]} · ${sn[4]}</h2><p>${sn[1][0]}–${sn[1][1]} ${MO[sm][0]} 1448. ${sn[5]}</p>`:""}</div>`}
+  return`<h1 style="text-align:center">Islamic Calendar</h1>${nx?`<div class=c>Next: <b>${nx.s[3]} · ${nx.s[4]}</b> in ${dd(nx)} days</div>`:""}<h2>Sacred Nights</h2>
+<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">${SN.map(s=>{const o={dt:mdate(s[0],s[1][0])};return`<div class=sc><div style="font-size:44px">${s[2]}</div><div class=gd>${s[3]}</div><div>${s[4]}</div><div class=mu>${fm(o.dt)}–${fm(mdate(s[0],s[1][1]))}</div><div class=mu>in ${dd(o)} days</div></div>`}).join("")}</div>
+<div class=row style="margin:12px 0;flex-wrap:nowrap">${MO.map((x,i)=>`<button style="flex:1;padding:12px 4px" class="${m==i?"":"s"}" onclick="A.mon(${i})">${x[0]}</button>`).join("")}</div>
+<div class=c><div class=cal>${g}</div><p class=mu>Big number = Hijri day · small = Gregorian · green = Friday · gold = sacred night. Dates are calculated (Umm al-Qura) and may shift by a day with moon sighting.</p></div>${det}`},
+u(){const ids=S.users.map(u=>u.id).sort(),lab=id=>"Participant "+String(ids.indexOf(id)+1).padStart(2,"0"),me=S.user.uid,p=pct(),L=lvl(p),rank=[...S.users].sort((a,b)=>b.pct-a.pct);
+  const sky=LV.map((n,i)=>`<div class=lv style="bottom:${i*18+2}%">L${i+1} ${n}</div>`).join("")+rank.map(u=>`<span class="ball ${u.id==me?"me":""}" style="left:${12+ids.indexOf(u.id)*23%76}%;bottom:${6+u.pct*.84}%"></span>`).join("");
+  return`<h1 style="text-align:center">Community Challenge</h1><p class=sub style="text-align:center">Anonymous — only you know which one is you.</p>
+<div class=c style="border-color:var(--g)"><div class=row><b>${lab(me)} (you)</b><b class=gd>${p}%</b></div><div class=mu>Level ${L} · ${LV[L-1]} · Rank ${Math.max(1,rank.findIndex(u=>u.id==me)+1)}/${Math.max(1,rank.length)}</div><div class=bar><i style="width:${p%20*5}%"></i></div><div class=mu>${L<5?`${20-p%20}% to ${LV[L]}`:"Top level reached"}</div></div>
+<h2>The Golden Sky</h2><div id=sky>${sky}</div><p class=mu>Each golden ball is a participant, nameless. The higher it flies, the higher the level. The big glowing one is you.</p><h2>Leaderboard</h2>`+
+  rank.map((u,i)=>`<div class=c><div class=row><b>${i+1} ${lab(u.id)} <span class=mu>L${lvl(u.pct)} ${LV[lvl(u.pct)-1]}</span></b><b class=gd>${u.pct}%</b></div><div class=bar><i style="width:${u.pct}%"></i></div></div>`).join("")},
+v(){const lock=!!S.vision;return`<div class=hd><div class=ic style="background:none">☾</div><h1>Vision</h1><div class=sub>Once a week: write your reflection.</div></div><div class=c><textarea id=vt rows=7 ${lock?"disabled":""} placeholder="This week I noticed…">${esc(S.vision)}</textarea>${lock?"<p class=mu>Sent. You can write again from Monday.</p>":`<p><button onclick="A.vis()">Send</button></p>`}</div>`+
+  (host()?`<h2>Reflections this week</h2>`+(S.visions.filter(x=>x.week==wk()).map(x=>`<div class=c><b class=gd>${esc(x.name)}</b><div style="white-space:pre-wrap">${esc(x.text)}</div></div>`).join("")||`<div class=c>No reflections yet.</div>`):"")},
+p(){const x=st(),p=pct(),L=lvl(p),av=S.data.av||0,days=Object.keys(S.data.done).filter(k=>units(k)>0).sort(),mon=new Date();mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+  const bars=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const u=units(d.toLocaleDateString("sv"));return`<div style="flex:1;text-align:center"><div style="height:80px;display:flex;align-items:flex-end"><div style="width:100%;height:${Math.min(100,u*4)}%;min-height:3px;background:var(--g);border-radius:4px"></div></div><div class=mu>${d.getDate()}</div></div>`}).join("");
+  const B=[["First deed",x.tot>0],["3-day streak",x.s>=3],["7-day streak",x.s>=7],["1000 points",x.tot>=1000],["Challenge complete",p>=100]];
+  return`<div class=hd><div class=ic>${AV[av]}</div><h1>My profile</h1><div class=mu>Level ${L} · ${LV[L-1]} · ${x.tot} pts · ${x.s} 🔥 streak</div></div>
+<div class=c><h2>Avatar</h2><div class=row style="justify-content:flex-start">${AV.map((a,i)=>`<button class="${i==av?"":"s"}" onclick="A.av(${i})">${a}</button>`).join("")}</div></div>
+<div class=c><h2>This week</h2><div class=row style="flex-wrap:nowrap;gap:6px;align-items:flex-end">${bars}</div></div>
+<div class=c><h2>Badges</h2>${B.map(([n,ok])=>`<span class=bd style="opacity:${ok?1:.45}">${ok?"●":"○"} ${n}</span>`).join("")}</div>
+<div class=c><h2>Active days (${days.length})</h2><div class=mu>${days.join(" · ")||"—"}</div></div>
+<p class=mu>Signed in as ${esc(S.user.email)}${host()?" · host":""}</p><button onclick="A.out()">Sign out</button>`+
+  (host()?`<h2 style="margin-top:24px">Checklist for everyone</h2>`+S.deeds.map(d=>`<div class=c><input value="${esc(d.title)}" onchange="A.ed('${d.id}','title',this.value)"><div class=row style="margin-top:8px"><input type=number min=1 value=${+d.target} style="width:90px" onchange="A.ed('${d.id}','target',Math.max(1,+this.value))"><label><input type=checkbox style="width:auto" ${d.daily?"checked":""} onchange="A.ed('${d.id}','daily',this.checked)"> every day</label><button class=s onclick="A.del('${d.id}')">✕</button></div></div>`).join("")+`<button onclick="A.mk()">+ New deed</button>`:"")}
+};
+function render(){const m=$("#m");
+  if(!S.user){const inapp=/Instagram|FBAN|FBAV|Telegram|; wv\)/i.test(navigator.userAgent);
+    m.innerHTML=`<div class=hd style="margin-top:14vh"><div class=ic>☪️</div><h1>Gryffindor Checklist</h1><div class=sub>“Small consistent deeds are beloved to Allah.”</div></div>${inapp?"<p class=c>Откройте сайт в Safari или Chrome: во встроенном браузере Google не пускает.</p>":""}<p style="text-align:center"><button id=lg onclick="A.login()" ${F?"":"disabled"}>${F?"Continue with Google":"Loading…"}</button></p><p style="color:#f0a0a0;text-align:center">${esc(S.err)}</p>`;$("#n").innerHTML="";return}
+  $("#n").innerHTML=T.map(([k,i,n])=>`<a class="${S.tab==k?"on":""}" onclick="A.tab('${k}')"><b>${i}</b>${n}</a>`).join("");m.innerHTML=V[S.tab]()}
+const soft=()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()},
+watch=(c,fn)=>F.onSnapshot(F.collection(db,c),s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));soft()});
+async function load(){const id=S.user.uid,d=await F.getDoc(F.doc(db,"data",id));
+  if(d.exists()){S.data={done:{},mine:[],av:0,...d.data()};localStorage.gc=JSON.stringify(S.data)}
+  const v=await F.getDoc(F.doc(db,"visions",id+"_"+wk()));S.vision=v.exists()?v.data().text:"";
+  watch("deeds",a=>{if(!a.length&&host())DEF.forEach(x=>F.setDoc(F.doc(db,"deeds",x.id),x));const g=a.filter(x=>x.title&&x.target);S.deeds=g.length?g.sort((x,y)=>(x.o||0)-(y.o||0)):DEF});
+  watch("posts",a=>S.posts=a.sort((x,y)=>y.ts-x.ts));watch("users",a=>S.users=a);
+  if(host())watch("visions",a=>S.visions=a);render()}
+const shrink=f=>new Promise(r=>{const i=new Image;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};i.src=URL.createObjectURL(f)});
+const A=window.A={
+  tab(t){S.tab=t;render()},sel(m,d){S.sel=[m,d];render()},mon(i){S.mon=i;S.sel=null;render()},av(i){S.data.av=i;save()},
+  add(id,s){const n=Math.max(1,+($("#n_"+id)?.value)||1),x=S.data.done[today()]??={};x[id]=Math.max(0,(x[id]||0)+s*n);save()},
+  mine(){const t=$("#mt").value.trim();if(!t)return;(S.data.mine??=[]).push({id:"m"+Date.now(),title:t,target:Math.max(1,+$("#mg").value||1),daily:false});save()},
+  rm(id){S.data.mine=(S.data.mine||[]).filter(d=>d.id!=id);save()},
+  async post(){const text=$("#pt").value.trim(),l=$("#pl").value.trim(),f=$("#pf").files[0];if(!text&&!l&&!f)return;$("#pb").disabled=true;
+    await F.addDoc(F.collection(db,"posts"),{text,link:/^https?:\/\//.test(l)?l:"",img:f?await shrink(f):"",ts:Date.now()});render()},
+  dp(id){if(confirm("Delete post?"))F.deleteDoc(F.doc(db,"posts",id))},
+  async vis(){const text=$("#vt").value.trim();if(!text)return;
+    await F.setDoc(F.doc(db,"visions",S.user.uid+"_"+wk()),{text,name:S.user.displayName||"",week:wk(),uid:S.user.uid});S.vision=text;render()},
+  ed(id,k,v){F.updateDoc(F.doc(db,"deeds",id),{[k]:v})},
+  del(id){if(confirm("Delete deed?"))F.deleteDoc(F.doc(db,"deeds",id))},
+  mk(){F.addDoc(F.collection(db,"deeds"),{title:"New deed",target:1,daily:true,o:Date.now()})},
+  login(){const p=new F.GoogleAuthProvider();$("#lg").disabled=true;S.err="";
+    F.signInWithPopup(auth,p).catch(e=>{if(/popup-blocked|operation-not-supported/.test(e.code))return F.signInWithRedirect(auth,p);S.err=e.code;render()})},
+  out(){F.signOut(auth)}
+};
+render();
+(async()=>{const u=n=>`https://www.gstatic.com/firebasejs/10.14.1/firebase-${n}.js`;
+  const[a,b,c]=await Promise.all([import(u("app")),import(u("auth")),import(u("firestore"))]);
+  F={...b,...c};const app=a.initializeApp(CFG);auth=F.getAuth(app);db=F.getFirestore(app);render();
+  await F.getRedirectResult(auth).catch(e=>{S.err=e.code});
+  F.onAuthStateChanged(auth,x=>{S.user=x;x?load():render()})})();
+</script></body></html>
