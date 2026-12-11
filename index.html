@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gryffindor Checklist</title>
-<link rel="preconnect" href="https://www.gstatic.com"><meta name="theme-color" content="#2a0a12"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+<title>Kesteshka Space</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kesteshka"><link rel="preconnect" href="https://www.gstatic.com"><meta name="theme-color" content="#2a0a12"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
 :root{--g:#e0b34f;--tx:#f3e7da;--mu:#b8a0b0;--cd:#430f1c;--ln:#6b2335;--nv:#1a060d}
 *{box-sizing:border-box}
@@ -39,6 +39,8 @@ nav a.on{color:var(--g)}nav b{display:block;font-size:24px;font-weight:400}
 @keyframes fl{50%{transform:translateY(-8px)}}
 .cal svg{vertical-align:-2px;margin-left:2px}
 .bd{display:inline-block;background:#2a0b17;border:1px solid var(--ln);border-radius:20px;padding:4px 10px;margin:3px 2px;font-size:14px}
+.cb{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#000a}.cb .c{max-width:300px}.cb i{position:fixed;bottom:-20px;color:var(--g);font-style:normal;animation:up 3s ease-out forwards}@keyframes up{to{transform:translateY(-105vh) rotate(180deg);opacity:0}}
+.zm{position:fixed;inset:0;z-index:9;background:#000d;display:grid;place-items:center}.zm img{max-width:96%;max-height:92%;border-radius:14px}
 @media(prefers-reduced-motion:reduce){.ball,.wl,.wr{animation:none}.ball{transition:none}}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav>
@@ -46,7 +48,10 @@ nav a.on{color:var(--g)}nav b{display:block;font-size:24px;font-weight:400}
 // ===== SETTINGS =====
 const CFG={apiKey:"AIzaSyApjil0kSMF_v4F54W-PdRxlrpgTIX2pUw",authDomain:"gryffindor-checklis.firebaseapp.com",projectId:"gryffindor-checklis",appId:"1:345823208242:web:cf565b41a618841ee46d2b"};
 const HOST="anelsagintay@gmail.com",START="2026-12-09";
-const K="kesteshka_space_v1";
+const K="kesteshka_space_v1",NAME="Kesteshka Space";
+const mrange=m=>[mdate(m,1).toLocaleDateString("sv"),mdate(m,30).toLocaleDateString("sv")],
+cm=()=>{const t=today();let m=0;MO.forEach((x,i)=>{if(mrange(i)[0]<=t)m=i});return m},
+mst=i=>{const[a,b]=mrange(i),ks=Object.keys(S.data.done).filter(k=>k>=a&&k<=b);return{pct:pct(i),pts:ks.reduce((q,k)=>q+units(k),0),ad:ks.filter(k=>units(k)>0).length}};
 // =====================
 const $=s=>document.querySelector(s),
 esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
@@ -65,28 +70,28 @@ let F,auth,db,S={user:null,deeds:DEF,data:{done:{},mine:[],av:0},posts:[],users:
 try{Object.assign(S.data,JSON.parse(localStorage.getItem(K)||"{}"))}catch{}
 const host=()=>S.user?.email===HOST,all=()=>S.deeds.concat(S.data.mine||[]),
 units=k=>Object.values(S.data.done[k]||{}).reduce((a,b)=>a+b,0),
-val=d=>d.daily?(S.data.done[today()]?.[d.id]||0):Object.values(S.data.done).reduce((a,x)=>a+(x[d.id]||0),0);
-function pct(){const days=Math.max(1,Math.floor((new Date(today())-new Date(START))/864e5)+1);let tot=0,got=0;
-  for(const d of all()){if(d.daily){for(let i=0;i<days;i++){const k=new Date(+new Date(START)+i*864e5).toISOString().slice(0,10);tot+=d.target;got+=Math.min(S.data.done[k]?.[d.id]||0,d.target)}}
-  else{tot+=d.target;got+=Math.min(Object.values(S.data.done).reduce((a,x)=>a+(x[d.id]||0),0),d.target)}}
+val=d=>{const[a,b]=mrange(cm());return d.daily?(S.data.done[today()]?.[d.id]||0):Object.keys(S.data.done).filter(k=>k>=a&&k<=b).reduce((q,k)=>q+(S.data.done[k][d.id]||0),0)};
+function pct(m=cm()){const[a,b]=mrange(m),ks=Object.keys(S.data.done).filter(k=>k>=a&&k<=b);let tot=0,got=0;
+  for(const d of all()){tot+=d.target*(d.daily?30:1);got+=d.daily?ks.reduce((q,k)=>q+Math.min(S.data.done[k][d.id]||0,d.target),0):Math.min(ks.reduce((q,k)=>q+(S.data.done[k][d.id]||0),0),d.target)}
   return tot?Math.round(100*got/tot):0}
 function st(){const D=S.data.done,act=k=>units(k)>0;let s=0,d=new Date();if(!act(today()))d.setDate(d.getDate()-1);
   while(act(d.toLocaleDateString("sv"))){s++;d.setDate(d.getDate()-1)}
   let w=0;for(let i=0;i<=(new Date().getDay()+6)%7;i++){const x=new Date();x.setDate(x.getDate()-i);w+=units(x.toLocaleDateString("sv"))}
-  return{s,w,tot:Object.keys(D).reduce((a,k)=>a+units(k),0),td:units(today()),ad:Object.keys(D).filter(act).length}}
-async function save(){localStorage.setItem(K,JSON.stringify(S.data));render();if(!db)return;const p=pct();
-  await F.setDoc(F.doc(db,"data",S.user.uid),{done:S.data.done,mine:S.data.mine||[],av:S.data.av||0});
-  await F.setDoc(F.doc(db,"users",S.user.uid),{pct:p,pts:st().tot,av:S.data.av||0,joined:S.joined||Date.now()})}
+  return{s,w,tot:Object.keys(D).reduce((a,k)=>a+units(k),0),td:units(today()),ad:mst(cm()).ad}}
+async function save(){localStorage.setItem(K,JSON.stringify(S.data));render();if(!db)return;const p=pct(),L=lvl(p),o=+localStorage.getItem(K+"_lvl")||0;localStorage.setItem(K+"_lvl",L);if(o&&L>o)celebrate(L);
+  await F.setDoc(F.doc(db,"data",S.user.uid),{done:S.data.done,mine:S.data.mine||[],av:S.data.av||0,hist:S.data.hist||{}});
+  await F.setDoc(F.doc(db,"users",S.user.uid),{pct:p,pts:st().tot,av:S.data.av||0,joined:S.joined||Date.now(),last:today()})}
 const row=d=>{const v=val(d),pc=Math.min(100,Math.round(100*v/d.target)),td=S.data.done[today()]?.[d.id]||0,mine=String(d.id).startsWith("m");
   return`<div class=c><div class=row><b>${esc(d.title)}${d.daily?" · daily":""}</b><span class=gd>${v}/${d.target} — ${pc}%</span></div><div class=bar><i style="width:${pc}%"></i></div><div class=row><span class=mu>left ${Math.max(0,d.target-v)} · today ${td}${mine?` · <a onclick="A.rm('${d.id}')">remove</a>`:""}</span><span class=row style="gap:8px;flex-wrap:nowrap"><button class=s onclick="A.add('${d.id}',-1)">−</button><input id="n_${d.id}" type=number value=1 min=1 style="width:72px"><button onclick="A.add('${d.id}',1)">+ Add</button></span></div></div>`};
+const hostBox=()=>{const t=today(),n=S.users.length,ac=S.users.filter(u=>u.last==t).length,av=n?Math.round(S.users.reduce((q,u)=>q+(u.pct||0),0)/n):0;return`<h2 style="margin-top:24px">Host panel</h2><div class=c><b class=gd>Group today</b><div class=mu>${ac} of ${n} participants active today · average ${av}% this month</div></div><div class=c><b class=gd>Quote of the day</b><textarea id=qt rows=2 style="margin:8px 0">${esc(S.quote)}</textarea><button onclick="A.qt()">Save quote</button></div><p><button class=s onclick="A.bk()">Download backup</button></p>`};
 const V={
-c(){const p=pct(),x=st();return`<div class=hd>${HERO}<h1>Gryffindor Checklist</h1><div class=sub>“Small consistent deeds are beloved to Allah.”</div></div>
-<div class=c><div class=row><b class=gd style="font-size:1.3rem">${p}% of the challenge</b><b class=gd>${x.tot} total pts</b></div><div class=bar><i style="width:${p}%"></i></div><div class=mu>Today: ${x.td} · This week: ${x.w} units · Days active: ${x.ad}/90 · Streak: ${x.s} 🔥</div></div>`+
-  all().map(row).join("")+`<p class=mu>Enter the amount you did today and press + Add; totals add up automatically. − undoes that amount from today. Daily deeds restart every day; the overall percentage counts the whole challenge.</p>
+c(){const p=pct(),x=st();return`<div class=hd>${HERO}<h1>${NAME}</h1><div class=sub>${esc(S.quote||"“Small consistent deeds are beloved to Allah.”")}</div></div>${new Date().getHours()>=18&&!x.td?`<div class=c style="text-align:center">🌙 Nothing marked yet today. Even one small deed counts.</div>`:""}
+<div class=c><div class=row><b class=gd style="font-size:1.3rem">${p}% of ${MO[cm()][0]}</b><b class=gd>${x.tot} total pts</b></div><div class=bar><i style="width:${p}%"></i></div><div class=mu>Today: ${x.td} · This week: ${x.w} units · Days active: ${x.ad}/30 · Streak: ${x.s} 🔥</div></div>`+
+  all().map(row).join("")+`<p class=mu>Enter the amount you did today and press + Add; totals add up automatically. − undoes that amount from today. Daily deeds restart every day. The percentage counts the whole month; a new month starts fresh and your past months are saved in Profile.</p>
 <div class=c><b class=gd>Add your own deed</b><input id=mt placeholder="Name of your deed" style="margin:8px 0"><input id=mg type=number min=1 placeholder="Target number (optional)"><p><button onclick="A.mine()">+ Add your own deed</button></p></div>`},
 j(){return`<div class=hd><div class=ic style="background:none">📖</div><h1>Journal</h1><div class=sub>One article each week. Read it, do the tasks, reflect.</div></div>`+
   (host()?`<div class=c><b class=gd>New post</b><textarea id=pt rows=3 placeholder="Text" style="margin:8px 0"></textarea><input id=pl placeholder="Link (optional)" style="margin-bottom:8px"><input id=pf type=file accept="image/*"><p><button id=pb onclick="A.post()">Send</button></p></div>`:"")+
-  (S.posts.length?S.posts.map(p=>`<div class=c>${/^data:image\//.test(p.img||"")?`<img src="${p.img}" alt="" style="width:100%;border-radius:14px">`:""}<div style="white-space:pre-wrap;margin-top:8px">${esc(p.text)}</div>${p.link?`<p><a href="${esc(p.link)}" target=_blank rel=noopener>Open link</a></p>`:""}<div class=mu>${new Date(p.ts).toLocaleDateString("en")}${host()?` · <a onclick="A.dp('${p.id}')">delete</a>`:""}</div></div>`).join(""):`<div class=c>The first article will appear here soon, in shaa Allah.</div>`)},
+  (S.posts.length?S.posts.map(p=>`<div class=c>${/^data:image\//.test(p.img||"")?`<img src="${p.img}" alt="" style="width:100%;border-radius:14px;cursor:zoom-in" onclick="A.zm(this.src)">`:""}<div style="white-space:pre-wrap;margin-top:8px">${esc(p.text)}</div>${p.link?`<p><a href="${esc(p.link)}" target=_blank rel=noopener>Open link</a></p>`:""}<div class=mu>${p.pin?"📌 ":""}${new Date(p.ts).toLocaleDateString("en")} · <a onclick="A.sh('${p.id}')">share</a>${host()?` · <a onclick="A.pn('${p.id}',${!p.pin})">${p.pin?"unpin":"pin"}</a> · <a onclick="A.dp('${p.id}')">delete</a>`:""}</div></div>`).join(""):`<div class=c>The first article will appear here soon, in shaa Allah.</div>`)},
 k(){const m=S.mon,off=(mdate(m,1).getDay()+6)%7,n=new Date(today()+"T00:00:00"),
   nx=SN.map(s=>({s,dt:mdate(s[0],s[1][0])})).filter(o=>o.dt>=n).sort((a,b)=>a.dt-b.dt)[0],dd=o=>Math.round((o.dt-n)/864e5);
   let g="MTWTFSS".split("").map(l=>`<span class=mu style="text-align:center">${l}</span>`).join("")+"<i></i>".repeat(off);
@@ -101,7 +106,7 @@ u(){const ids=[...S.users].sort((a,b)=>(a.joined||0)-(b.joined||0)||(a.id>b.id?1
   const seen=+localStorage.getItem(K+"_seen")||0,B=q=>6+q*.78,
   sky=LV.map((n,i)=>`<div class=lv style="bottom:${B(i*20)}%"><span>L${i+1} ${n}</span></div>`).join("")+rank.map(u=>{const mi=u.id==me;return`<span class="ball ${mi?"me":""}" data-b="${B(mi?p:u.pct)}" style="left:${12+ids.indexOf(u.id)*23%76}%;bottom:${B(mi?seen:u.pct)}%">${ANG}</span>`}).join("");
   setTimeout(()=>localStorage.setItem(K+"_seen",p),0);
-  return`<h1 style="text-align:center">Community Challenge</h1><p class=sub style="text-align:center">Anonymous — only you know which one is you.</p>
+  return`<h1 style="text-align:center">Community Challenge · ${MO[cm()][0]}</h1><p class=sub style="text-align:center">Anonymous — only you know which one is you.</p>
 <div class=c style="border-color:var(--g)"><div class=row><b>${lab(me)} (you)</b><b class=gd>${p}%</b></div><div class=mu>Level ${L} · ${LV[L-1]} · Rank ${Math.max(1,rank.findIndex(u=>u.id==me)+1)}/${Math.max(1,rank.length)}</div><div class=bar><i style="width:${p%20*5}%"></i></div><div class=mu>${L<5?`${20-p%20}% to ${LV[L]}`:"Top level reached"}</div></div>
 <h2>The Golden Sky</h2><div id=sky>${sky}</div><p class=mu>Each little golden angel is a participant, nameless. As your progress grows, yours flies up the levels. The bigger, glowing one is you.</p><h2>Leaderboard</h2>`+
   rank.map((u,i)=>`<div class=c><div class=row><b>${i+1} ${lab(u.id)} <span class=mu>L${lvl(u.pct)} ${LV[lvl(u.pct)-1]}</span></b><b class=gd>${u.pct}%</b></div><div class=bar><i style="width:${u.pct}%"></i></div></div>`).join("")},
@@ -114,13 +119,14 @@ p(){const x=st(),p=pct(),L=lvl(p),av=S.data.av||0,days=Object.keys(S.data.done).
 <div class=c><h2>Avatar</h2><div class=row style="justify-content:flex-start">${AV.map((a,i)=>`<button class="${i==av?"":"s"}" onclick="A.av(${i})">${a}</button>`).join("")}</div></div>
 <div class=c><h2>This week</h2><div class=row style="flex-wrap:nowrap;gap:6px;align-items:flex-end">${bars}</div></div>
 <div class=c><h2>Badges</h2>${B.map(([n,ok])=>`<span class=bd style="opacity:${ok?1:.45}">${ok?"●":"○"} ${n}</span>`).join("")}</div>
+<div class=c><h2>Past months</h2>${Object.entries(S.data.hist||{}).map(([n,h])=>`<span class=bd>${n}: ${h.pct}% · ${h.pts} pts · ${h.ad} days</span>`).join("")||"<div class=mu>Each month's result is saved here when the month ends.</div>"}</div>
 <div class=c><h2>Active days (${days.length})</h2><div class=mu>${days.join(" · ")||"—"}</div></div>
 <p class=mu>Signed in as ${esc(S.user.email)}${host()?" · host":""}</p><button onclick="A.out()">Sign out</button>`+
-  (host()?`<h2 style="margin-top:24px">Checklist for everyone</h2>`+S.deeds.map(d=>`<div class=c><input value="${esc(d.title)}" onchange="A.ed('${d.id}','title',this.value)"><div class=row style="margin-top:8px"><input type=number min=1 value=${+d.target} style="width:90px" onchange="A.ed('${d.id}','target',Math.max(1,+this.value))"><label><input type=checkbox style="width:auto" ${d.daily?"checked":""} onchange="A.ed('${d.id}','daily',this.checked)"> every day</label><button class=s onclick="A.del('${d.id}')">✕</button></div></div>`).join("")+`<button onclick="A.mk()">+ New deed</button>`:"")}
+  (host()?`${hostBox()}<h2 style="margin-top:24px">Checklist for everyone</h2>`+S.deeds.map(d=>`<div class=c><input value="${esc(d.title)}" onchange="A.ed('${d.id}','title',this.value)"><div class=row style="margin-top:8px"><input type=number min=1 value=${+d.target} style="width:90px" onchange="A.ed('${d.id}','target',Math.max(1,+this.value))"><label><input type=checkbox style="width:auto" ${d.daily?"checked":""} onchange="A.ed('${d.id}','daily',this.checked)"> every day</label><button class=s onclick="A.del('${d.id}')">✕</button></div></div>`).join("")+`<button onclick="A.mk()">+ New deed</button>`:"")}
 };
 function render(){const m=$("#m");
   if(!S.user){const inapp=/Instagram|FBAN|FBAV|Telegram|; wv\)/i.test(navigator.userAgent);
-    m.innerHTML=`<div class=hd style="margin-top:14vh">${HERO}<h1>Gryffindor Checklist</h1><div class=sub>“Small consistent deeds are beloved to Allah.”</div></div>${inapp?"<p class=c>Please open this site in Safari or Chrome: Google sign-in does not work inside in-app browsers.</p>":""}<p style="text-align:center"><button id=lg onclick="A.login()" ${F?"":"disabled"}>${F?"Continue with Google":"Loading…"}</button></p><p style="color:#f0a0a0;text-align:center">${esc(S.err)}</p>`;$("#n").innerHTML="";return}
+    m.innerHTML=`<div class=hd style="margin-top:14vh">${HERO}<h1>${NAME}</h1><div class=sub>“Small consistent deeds are beloved to Allah.”</div></div>${inapp?"<p class=c>Please open this site in Safari or Chrome: Google sign-in does not work inside in-app browsers.</p>":""}<p style="text-align:center"><button id=lg onclick="A.login()" ${F?"":"disabled"}>${F?"Continue with Google":"Loading…"}</button></p><p style="color:#f0a0a0;text-align:center">${esc(S.err)}</p>`;$("#n").innerHTML="";return}
   $("#n").innerHTML=T.map(([k,i,n])=>`<a class="${S.tab==k?"on":""}" onclick="A.tab('${k}')"><b>${i}</b>${n}</a>`).join("");m.innerHTML=V[S.tab]();if(S.tab=="u")requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".ball[data-b]").forEach(e=>e.style.bottom=e.dataset.b+"%")))}
 const soft=()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()},
 watch=(c,fn)=>F.onSnapshot(F.collection(db,c),s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));soft()});
@@ -129,10 +135,12 @@ async function load(){const id=S.user.uid,d=await F.getDoc(F.doc(db,"data",id));
   const ud=await F.getDoc(F.doc(db,"users",id));S.joined=ud.exists()&&ud.data().joined?ud.data().joined:Date.now();
   if(!ud.exists()||!ud.data().joined)await F.setDoc(F.doc(db,"users",id),{pct:pct(),pts:st().tot,av:S.data.av||0,joined:S.joined},{merge:true});
   const v=await F.getDoc(F.doc(db,"visions",id+"_"+wk()));S.vision=v.exists()?v.data().text:"";
-  watch("deeds",a=>{if(!a.length&&host())DEF.forEach(x=>F.setDoc(F.doc(db,"deeds",x.id),x));const g=a.filter(x=>x.title&&x.target);S.deeds=g.length?g.sort((x,y)=>(x.o||0)-(y.o||0)):DEF});
-  watch("posts",a=>S.posts=a.sort((x,y)=>y.ts-x.ts));watch("users",a=>S.users=a);
+  watch("deeds",a=>{const g=a.filter(x=>x.title&&x.target);S.quote=a.find(x=>x.id=="quote")?.text||"";if(!g.length&&host())DEF.forEach(x=>F.setDoc(F.doc(db,"deeds",x.id),x));S.deeds=g.length?g.sort((x,y)=>(x.o||0)-(y.o||0)):DEF;if(g.length)snap()});
+  watch("posts",a=>S.posts=a.sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||y.ts-x.ts));watch("users",a=>S.users=a);
   if(host())watch("visions",a=>S.visions=a);render()}
 const shrink=f=>new Promise(r=>{const i=new Image;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};i.src=URL.createObjectURL(f)});
+const snap=()=>{S.data.hist??={};let ch=0;for(let i=0;i<cm();i++)if(!S.data.hist[MO[i][0]]){S.data.hist[MO[i][0]]=mst(i);ch=1}if(ch)save()},
+celebrate=L=>{const e=document.createElement("div");e.className="cb";e.onclick=()=>e.remove();e.innerHTML=`<div class=c style="text-align:center;border-color:var(--g)"><div style="font-size:42px">✨</div><h2>Level ${L} · ${LV[L-1]}</h2><div class=mu>Mashallah, you flew higher! Keep going.</div></div>`+[...Array(18)].map((_,i)=>`<i style="left:${5+i*5.3}%;animation-delay:${i%6*.15}s">✦</i>`).join("");document.body.append(e);setTimeout(()=>e.remove(),5000)};
 const A=window.A={
   tab(t){S.tab=t;render()},sel(m,d){S.sel=[m,d];render()},mon(i){S.mon=i;S.sel=null;render()},av(i){S.data.av=i;save()},
   add(id,s){const n=Math.max(1,+($("#n_"+id)?.value)||1),x=S.data.done[today()]??={};x[id]=Math.max(0,(x[id]||0)+s*n);save()},
@@ -148,7 +156,12 @@ const A=window.A={
   mk(){F.addDoc(F.collection(db,"deeds"),{title:"New deed",target:1,daily:true,o:Date.now()})},
   login(){const p=new F.GoogleAuthProvider();$("#lg").disabled=true;S.err="";
     F.signInWithPopup(auth,p).catch(e=>{if(/popup-blocked|operation-not-supported/.test(e.code))return F.signInWithRedirect(auth,p);S.err=e.code;render()})},
-  out(){localStorage.removeItem(K);S.data={done:{},mine:[],av:0};S.vision="";F.signOut(auth)}
+  out(){localStorage.removeItem(K);S.data={done:{},mine:[],av:0};localStorage.removeItem(K+"_lvl");localStorage.removeItem(K+"_seen");S.vision="";F.signOut(auth)},
+  zm(src){const e=document.createElement("div");e.className="zm";e.onclick=()=>e.remove();e.innerHTML=`<img src="${src}">`;document.body.append(e)},
+  sh(id){const p=S.posts.find(x=>x.id==id),d={title:NAME,text:(p.text||"").slice(0,200),url:p.link||location.href};navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(d.url).then(()=>alert("Link copied"))},
+  pn(id,v){F.updateDoc(F.doc(db,"posts",id),{pin:v})},
+  qt(){F.setDoc(F.doc(db,"deeds","quote"),{text:$("#qt").value.trim()})},
+  async bk(){const g=async c=>(await F.getDocs(F.collection(db,c))).docs.map(d=>({id:d.id,...d.data()})),o={saved:new Date().toISOString(),users:await g("users"),posts:await g("posts"),deeds:await g("deeds"),visions:await g("visions")},a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download="backup-"+today()+".json";a.click()}
 };
 render();
 (async()=>{const u=n=>`https://www.gstatic.com/firebasejs/10.14.1/firebase-${n}.js`;
