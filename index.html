@@ -1,975 +1,159 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checklist — Kesteshka</title>
-  <style>
-    :root {
-      --bg-dark: #19070a;
-      --bg-card: #3b0d14;
-      --bg-card-soft: #2a090e;
-      --bg-input: #0b192c;
-      --gold: #e5b84b;
-      --gold-bright: #ffd15c;
-      --text: #f7efe8;
-      --muted: #cbb8b0;
-      --border: rgba(229, 184, 75, 0.25);
-      --green: #22c55e;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      color: var(--text);
-      padding-bottom: 86px;
-      background-color: var(--bg-dark);
-      background-image:
-        linear-gradient(45deg, rgba(92, 16, 28, 0.42) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(92, 16, 28, 0.42) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(92, 16, 28, 0.42) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(92, 16, 28, 0.42) 75%);
-      background-size: 56px 56px;
-      background-position: 0 0, 0 28px, 28px -28px, -28px 0;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 20px 16px 32px;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      background: rgba(59, 13, 20, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .pill strong {
-      color: var(--gold);
-    }
-
-    .hero-badge {
-      width: 72px;
-      height: 72px;
-      margin: 6px auto 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 22px;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 209, 92, 0.28), rgba(59, 13, 20, 0.95));
-      border: 1px solid rgba(229, 184, 75, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    }
-
-    h1 {
-      text-align: center;
-      color: var(--gold);
-      font-size: 30px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-style: italic;
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: rgba(59, 13, 20, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .row-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: var(--bg-input);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .deed-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 14px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-gold {
-      background: var(--gold);
-      color: #1c0b0e;
-    }
-
-    .btn-dark {
-      background: var(--bg-input);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    input[type="text"],
-    input[type="number"],
-    textarea {
-      width: 100%;
-      background: var(--bg-input);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    input[type="number"].step-input {
-      width: 66px;
-      text-align: center;
-    }
-
-    textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    .section-title {
-      color: var(--gold);
-      font-size: 20px;
-      font-weight: 700;
-      margin: 18px 0 10px;
-    }
-
-    .sky-box {
-      background: linear-gradient(180deg, #071326 0%, #0d2342 100%);
-      border: 1px solid rgba(125, 175, 255, 0.25);
-      border-radius: 16px;
-      padding: 14px;
-      position: relative;
-      min-height: 220px;
-    }
-
-    .sky-level {
-      display: flex;
-      justify-content: space-between;
-      color: rgba(255, 255, 255, 0.55);
-      font-size: 12px;
-      padding: 8px 0;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
-    }
-
-    .golden-orb {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fff5b8 0%, #facc15 55%, rgba(250, 204, 21, 0.15) 100%);
-      box-shadow: 0 0 24px rgba(250, 204, 21, 0.9);
-      position: relative;
-      margin-top: 8px;
-      transition: transform 0.3s ease;
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .cal-day {
-      background: var(--bg-card-soft);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 8px 4px;
-      text-align: center;
-      font-size: 12px;
-    }
-
-    .cal-day strong {
-      display: block;
-      font-size: 15px;
-      color: var(--text);
-    }
-
-    .cal-day.friday {
-      border-color: rgba(34, 197, 94, 0.55);
-    }
-
-    .cal-day.sacred {
-      border-color: var(--gold);
-      background: rgba(229, 184, 75, 0.14);
-    }
-
-    .tabs-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .tab-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-card-soft);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--gold);
-      color: #1c0b0e;
-    }
-
-    .badge-chip {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-card-soft);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 13px;
-      margin: 4px 6px 0 0;
-    }
-
-    .badge-chip.unlocked {
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #091322;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      padding: 8px 4px;
-      z-index: 50;
-    }
-
-    .nav-item {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      cursor: pointer;
-      padding: 4px 2px;
-    }
-
-    .nav-item.active {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="top-bar">
-      <div class="pill">Space: <strong>Kesteshka</strong></div>
-      <div class="pill" id="rolePill">Role: <strong>Host</strong></div>
-    </div>
-
-    <!-- 1. CHECKLIST -->
-    <section id="view-checklist">
-      <div class="hero-badge" aria-hidden="true">
-        <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
-          <circle cx="24" cy="24" r="18" stroke="#ffd15c" stroke-width="2" stroke-dasharray="3 3" />
-          <path d="M24 6L28.5 19.5L42 24L28.5 28.5L24 42L19.5 28.5L6 24L19.5 19.5L24 6Z" fill="#ffd15c" />
-          <circle cx="24" cy="24" r="4.5" fill="#3b0d14" />
-        </svg>
-      </div>
-      <h1>Kesteshka Checklist</h1>
-      <p class="subtitle">"Small consistent deeds build steady momentum."</p>
-
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <strong id="overallPctText" style="font-size: 18px;">0% of the challenge</strong>
-            <div class="muted" id="statsLine">Today: 0 · Days active: 0 · Streak: 0 🔥</div>
-          </div>
-          <strong id="totalPtsText" style="color: var(--gold); font-size: 18px;">0 total pts</strong>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="overallBar" style="width: 0%;"></div>
-        </div>
-      </div>
-
-      <div id="deedsList"></div>
-
-      <!-- Add custom deed (available to all users) -->
-      <div class="card">
-        <strong style="color: var(--gold); display: block; margin-bottom: 10px;">Add your own deed</strong>
-        <div class="stack">
-          <input type="text" id="customDeedTitle" placeholder="Deed name (e.g. Read 10 pages, Drink water)" />
-          <div class="row-between">
-            <input type="number" id="customDeedTarget" min="1" value="5" style="max-width: 120px;" />
-            <button class="btn btn-gold" onclick="addCustomDeed()">+ Add Deed</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Host-only editor -->
-      <div class="card host-only" id="hostEditorCard">
-        <strong style="color: var(--gold); display: block; margin-bottom: 10px;">Checklist for everyone (Host only)</strong>
-        <div id="hostDeedsEditor" class="stack"></div>
-        <button class="btn btn-dark" style="margin-top: 12px; width: 100%;" onclick="hostAddTemplateDeed()">+ Add shared deed</button>
-      </div>
-    </section>
-
-    <!-- 2. JOURNAL -->
-    <section id="view-journal" class="hidden">
-      <div class="hero-badge" aria-hidden="true">📖</div>
-      <h1>Journal</h1>
-      <p class="subtitle">One article or note each week. Read it, do the tasks, reflect.</p>
-
-      <div class="card host-only" id="journalComposer">
-        <strong style="color: var(--gold); display: block; margin-bottom: 10px;">New post (Host only)</strong>
-        <div class="stack">
-          <textarea id="journalText" placeholder="Write weekly article or prompt..."></textarea>
-          <input type="text" id="journalLink" placeholder="Link (optional)" />
-          <input type="file" id="journalFile" />
-          <button class="btn btn-gold" onclick="publishJournalPost()">Send</button>
-        </div>
-      </div>
-
-      <div id="journalPosts"></div>
-    </section>
-
-    <!-- 3. CALENDAR (without "Islamic") -->
-    <section id="view-calendar" class="hidden">
-      <h1>Calendar</h1>
-      <p class="subtitle">Upcoming dates and monthly overview</p>
-
-      <div class="card">
-        <strong>Next: Laylat al-Mi'raj · Миғраж түні in 24 days</strong>
-      </div>
-
-      <h2 class="section-title">Sacred Nights</h2>
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;">
-        <div class="card" style="text-align: center;">
-          <div style="font-size: 24px;">🏮</div>
-          <strong style="color: var(--gold);">Laylat al-Ragha'ib</strong>
-          <div class="muted">Dec 10–Dec 11</div>
-        </div>
-        <div class="card" style="text-align: center;">
-          <div style="font-size: 24px;">🌙</div>
-          <strong style="color: var(--gold);">Laylat al-Mi'raj</strong>
-          <div class="muted">Jan 4–Jan 5</div>
-        </div>
-        <div class="card" style="text-align: center;">
-          <div style="font-size: 24px;">🌕</div>
-          <strong style="color: var(--gold);">Laylat al-Bara'ah</strong>
-          <div class="muted">Jan 22–Jan 23</div>
-        </div>
-        <div class="card" style="text-align: center;">
-          <div style="font-size: 24px;">☀️</div>
-          <strong style="color: var(--gold);">Laylat al-Qadr</strong>
-          <div class="muted">Mar 5–Mar 6</div>
-        </div>
-      </div>
-
-      <div class="tabs-row">
-        <button class="tab-btn active" id="tab-rajab" onclick="switchMonth('Rajab')">Rajab</button>
-        <button class="tab-btn" id="tab-shaban" onclick="switchMonth('Sha\'ban')">Sha'ban</button>
-        <button class="tab-btn" id="tab-ramadan" onclick="switchMonth('Ramadan')">Ramadan</button>
-      </div>
-
-      <div class="card">
-        <strong id="calendarMonthLabel" style="color: var(--gold);">Rajab (30 days)</strong>
-        <div class="calendar-grid" id="calendarGrid"></div>
-        <p class="muted" style="margin-top: 12px;">
-          Big number = lunar day · small = Gregorian reference · green border = Friday · gold = highlight.
-        </p>
-      </div>
-    </section>
-
-    <!-- 4. COMMUNITY -->
-    <section id="view-community" class="hidden">
-      <h1>Community Challenge</h1>
-      <p class="subtitle">Anonymous — only you know which one is you.</p>
-
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <strong id="commName">Participant 01 (you)</strong>
-            <div class="muted" id="commRank">Level 1 · Beginner · Rank 1/1</div>
-          </div>
-          <strong id="commPct" style="color: var(--gold); font-size: 18px;">0%</strong>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="commBar" style="width: 0%;"></div>
-        </div>
-      </div>
-
-      <h2 class="section-title">The Golden Sky</h2>
-      <div class="sky-box">
-        <div class="sky-level"><span>L5 Excellent</span><span>80%+</span></div>
-        <div class="sky-level"><span>L4 Devoted</span><span>60%+</span></div>
-        <div class="sky-level"><span>L3 Dedicated</span><span>40%+</span></div>
-        <div class="sky-level"><span>L2 Consistent</span><span>20%+</span></div>
-        <div class="sky-level" style="border-bottom: none;"><span>L1 Beginner</span><span>0%+</span></div>
-        <div class="golden-orb" id="goldenOrb"></div>
-      </div>
-      <p class="muted" style="margin-top: 8px;">
-        Each golden ball is a participant, nameless. The higher it flies, the higher the level. The big glowing one is you.
-      </p>
-
-      <h2 class="section-title">Leaderboard</h2>
-      <div class="card" id="leaderboardBox"></div>
-    </section>
-
-    <!-- 5. VISION -->
-    <section id="view-vision" class="hidden">
-      <div class="hero-badge" aria-hidden="true">✨</div>
-      <h1>Vision</h1>
-      <p class="subtitle">Once a week: write your reflection.</p>
-
-      <div class="card">
-        <div class="stack">
-          <textarea id="reflectionInput" placeholder="This week I noticed..."></textarea>
-          <button class="btn btn-gold" onclick="submitReflection()">Send</button>
-        </div>
-      </div>
-
-      <h2 class="section-title">Reflections this week</h2>
-      <div id="reflectionsList"></div>
-    </section>
-
-    <!-- 6. PROFILE -->
-    <section id="view-profile" class="hidden">
-      <div class="hero-badge" id="profileAvatarBadge">🌟</div>
-      <h1>My profile</h1>
-      <p class="subtitle" id="profileSubtitle">Level 1 · Beginner · 0 pts · 0 🔥 streak</p>
-
-      <div class="card">
-        <strong style="color: var(--gold); display: block; margin-bottom: 10px;">Avatar</strong>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn btn-dark" onclick="setAvatar('🌟')">🌟</button>
-          <button class="btn btn-dark" onclick="setAvatar('✦')">✦</button>
-          <button class="btn btn-dark" onclick="setAvatar('🌿')">🌿</button>
-          <button class="btn btn-dark" onclick="setAvatar('☀️')">☀️</button>
-          <button class="btn btn-dark" onclick="setAvatar('🎯')">🎯</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <strong style="color: var(--gold); display: block; margin-bottom: 8px;">Badges</strong>
-        <div id="badgesBox"></div>
-      </div>
-
-      <div class="card">
-        <strong style="color: var(--gold); display: block; margin-bottom: 8px;">Session & Role</strong>
-        <div class="muted" id="sessionInfo" style="margin-bottom: 12px;"></div>
-        <div class="stack">
-          <input type="text" id="userEmailInput" placeholder="Enter email (host: anelsagintay@gmail.com)" />
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-gold" onclick="signInUser()">Sign in</button>
-            <button class="btn btn-dark" onclick="signOutUser()">Sign out</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="checklist" onclick="openTab('checklist')">
-      <span>✓</span><span>Checklist</span>
-    </button>
-    <button class="nav-item" data-tab="journal" onclick="openTab('journal')">
-      <span>📖</span><span>Journal</span>
-    </button>
-    <button class="nav-item" data-tab="calendar" onclick="openTab('calendar')">
-      <span>📅</span><span>Calendar</span>
-    </button>
-    <button class="nav-item" data-tab="community" onclick="openTab('community')">
-      <span>✦</span><span>Community</span>
-    </button>
-    <button class="nav-item" data-tab="vision" onclick="openTab('vision')">
-      <span>✨</span><span>Vision</span>
-    </button>
-    <button class="nav-item" data-tab="profile" onclick="openTab('profile')">
-      <span>◎</span><span>Profile</span>
-    </button>
-  </nav>
-
-  <script>
-    // Isolated storage key strictly for Kesteshka (never touches kestewkaforobls)
-    const STORAGE_KEY = "kesteshka_isolated_v1";
-    const HOST_EMAIL = "anelsagintay@gmail.com";
-
-    const defaultState = {
-      currentUserEmail: HOST_EMAIL,
-      avatar: "🌟",
-      activeMonth: "Rajab",
-      sharedDeeds: [
-        { id: "d1", title: "diet", target: 9, everyDay: false },
-        { id: "d2", title: "vision", target: 5, everyDay: false },
-        { id: "d3", title: "slwt · daily", target: 100, everyDay: true },
-        { id: "d4", title: "sorry · daily", target: 70, everyDay: true },
-        { id: "d5", title: "meal (yasin, fetih, kehf)", target: 22, everyDay: false },
-        { id: "d6", title: "rnk", target: 5, everyDay: true }
-      ],
-      customDeeds: [],
-      progress: {
-        d1: 0,
-        d2: 0,
-        d3: 200,
-        d4: 200,
-        d5: 0,
-        d6: 0
-      },
-      journalPosts: [],
-      // Each reflection stores authorEmail so only Host can see others' reflections
-      reflections: []
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    let state = loadState();
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function isHost() {
-      return (state.currentUserEmail || "").trim().toLowerCase() === HOST_EMAIL;
-    }
-
-    function allDeeds() {
-      return [...state.sharedDeeds, ...state.customDeeds];
-    }
-
-    function computeStats() {
-      const deeds = allDeeds();
-      let totalTarget = 0;
-      let totalDone = 0;
-      deeds.forEach((d) => {
-        const t = Math.max(1, Number(d.target) || 1);
-        const val = Math.max(0, Number(state.progress[d.id]) || 0);
-        totalTarget += t;
-        totalDone += Math.min(val, t);
-      });
-      const pct = totalTarget > 0 ? Math.min(100, Math.round((totalDone / totalTarget) * 100)) : 0;
-      const pts = Object.values(state.progress).reduce((sum, v) => sum + (Number(v) || 0), 0);
-      const level = pct >= 80 ? 5 : pct >= 60 ? 4 : pct >= 40 ? 3 : pct >= 20 ? 2 : 1;
-      const levelNames = { 1: "Beginner", 2: "Consistent", 3: "Dedicated", 4: "Devoted", 5: "Excellent" };
-      return { pct, pts, level, levelName: levelNames[level] };
-    }
-
-    function openTab(tabName) {
-      document.querySelectorAll("section[id^='view-']").forEach((sec) => {
-        sec.classList.toggle("hidden", sec.id !== `view-${tabName}`);
-      });
-      document.querySelectorAll(".nav-item").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      renderAll();
-    }
-
-    function changeDeedCount(id, delta, customStepId) {
-      const stepInput = document.getElementById(customStepId);
-      const step = Math.max(1, parseInt(stepInput?.value || "1", 10) || 1);
-      const current = Number(state.progress[id]) || 0;
-      state.progress[id] = Math.max(0, current + delta * step);
-      saveState();
-      renderAll();
-    }
-
-    function addCustomDeed() {
-      const titleEl = document.getElementById("customDeedTitle");
-      const targetEl = document.getElementById("customDeedTarget");
-      const title = titleEl.value.trim();
-      const target = Math.max(1, parseInt(targetEl.value || "1", 10) || 1);
-      if (!title) return;
-      const id = "c_" + Date.now();
-      state.customDeeds.push({ id, title, target, everyDay: false, isCustom: true });
-      state.progress[id] = 0;
-      titleEl.value = "";
-      saveState();
-      renderAll();
-    }
-
-    function deleteCustomDeed(id) {
-      state.customDeeds = state.customDeeds.filter((d) => d.id !== id);
-      delete state.progress[id];
-      saveState();
-      renderAll();
-    }
-
-    // Host-only checklist management
-    function hostAddTemplateDeed() {
-      if (!isHost()) return;
-      const id = "d_" + Date.now();
-      state.sharedDeeds.push({ id, title: "new deed", target: 10, everyDay: false });
-      state.progress[id] = 0;
-      saveState();
-      renderAll();
-    }
-
-    function hostUpdateDeed(id, field, value) {
-      if (!isHost()) return;
-      const item = state.sharedDeeds.find((d) => d.id === id);
-      if (!item) return;
-      if (field === "target") item.target = Math.max(1, parseInt(value || "1", 10) || 1);
-      else if (field === "everyDay") item.everyDay = Boolean(value);
-      else item[field] = value;
-      saveState();
-      renderChecklistCards();
-    }
-
-    function hostDeleteDeed(id) {
-      if (!isHost()) return;
-      state.sharedDeeds = state.sharedDeeds.filter((d) => d.id !== id);
-      saveState();
-      renderAll();
-    }
-
-    function renderChecklistCards() {
-      const listEl = document.getElementById("deedsList");
-      const deeds = allDeeds();
-      listEl.innerHTML = "";
-
-      deeds.forEach((d) => {
-        const current = Number(state.progress[d.id]) || 0;
-        const target = Math.max(1, Number(d.target) || 1);
-        const pct = Math.min(100, Math.round((current / target) * 100));
-        const left = Math.max(0, target - current);
-        const stepId = `step_${d.id}`;
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="row-between">
-            <strong>${escapeHtml(d.title)}${d.everyDay ? " · daily" : ""}</strong>
-            <strong>${current}/${target} — ${pct}%</strong>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: ${pct}%;"></div>
-          </div>
-          <div class="row-between deed-controls">
-            <span class="muted">left ${left} · today ${current}</span>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <button class="btn btn-dark" onclick="changeDeedCount('${d.id}', -1, '${stepId}')">−</button>
-              <input type="number" min="1" value="1" id="${stepId}" class="step-input" />
-              <button class="btn btn-gold" onclick="changeDeedCount('${d.id}', 1, '${stepId}')">+ Add</button>
-              ${d.isCustom ? `<button class="btn btn-danger" onclick="deleteCustomDeed('${d.id}')">×</button>` : ""}
-            </div>
-          </div>
-        `;
-        listEl.appendChild(card);
-      });
-
-      const hostEditor = document.getElementById("hostDeedsEditor");
-      hostEditor.innerHTML = "";
-      state.sharedDeeds.forEach((d) => {
-        const row = document.createElement("div");
-        row.className = "card";
-        row.style.margin = "0";
-        row.innerHTML = `
-          <div class="stack">
-            <input type="text" value="${escapeAttr(d.title)}" onchange="hostUpdateDeed('${d.id}', 'title', this.value)" />
-            <div class="row-between">
-              <input type="number" min="1" value="${d.target}" style="max-width:100px;" onchange="hostUpdateDeed('${d.id}', 'target', this.value)" />
-              <label style="display:flex; align-items:center; gap:6px; font-size:13px;">
-                <input type="checkbox" ${d.everyDay ? "checked" : ""} onchange="hostUpdateDeed('${d.id}', 'everyDay', this.checked)" />
-                every day
-              </label>
-              <button class="btn btn-danger" onclick="hostDeleteDeed('${d.id}')">×</button>
-            </div>
-          </div>
-        `;
-        hostEditor.appendChild(row);
-      });
-    }
-
-    // Journal (Host-only posting)
-    function publishJournalPost() {
-      if (!isHost()) return;
-      const text = document.getElementById("journalText").value.trim();
-      const link = document.getElementById("journalLink").value.trim();
-      const fileInput = document.getElementById("journalFile");
-      const fileName = fileInput.files?.[0]?.name || "";
-      if (!text && !link && !fileName) return;
-
-      state.journalPosts.unshift({
-        id: "j_" + Date.now(),
-        text,
-        link,
-        fileName,
-        date: new Date().toLocaleDateString()
-      });
-      document.getElementById("journalText").value = "";
-      document.getElementById("journalLink").value = "";
-      fileInput.value = "";
-      saveState();
-      renderJournal();
-    }
-
-    function renderJournal() {
-      const box = document.getElementById("journalPosts");
-      if (!state.journalPosts.length) {
-        box.innerHTML = `<div class="card"><span class="muted">No journal posts yet.</span></div>`;
-        return;
-      }
-      box.innerHTML = state.journalPosts.map((p) => `
-        <div class="card">
-          <div class="muted" style="margin-bottom:6px;">${escapeHtml(p.date)}</div>
-          <p style="white-space:pre-wrap; margin-bottom:8px;">${escapeHtml(p.text)}</p>
-          ${p.link ? `<div><a href="${escapeAttr(p.link)}" target="_blank" style="color:var(--gold);">${escapeHtml(p.link)}</a></div>` : ""}
-          ${p.fileName ? `<div class="muted" style="margin-top:6px;">Attachment: ${escapeHtml(p.fileName)}</div>` : ""}
-        </div>
-      `).join("");
-    }
-
-    // Calendar (without "Islamic")
-    const monthConfigs = {
-      Rajab: { days: 30, startGregDay: 8, gregMonth: 2 },
-      "Sha'ban": { days: 29, startGregDay: 7, gregMonth: 3 },
-      Ramadan: { days: 30, startGregDay: 5, gregMonth: 4 }
-    };
-
-    function switchMonth(monthName) {
-      state.activeMonth = monthName;
-      saveState();
-      renderCalendar();
-    }
-
-    function renderCalendar() {
-      const m = state.activeMonth || "Rajab";
-      const cfg = monthConfigs[m] || monthConfigs.Rajab;
-      document.getElementById("calendarMonthLabel").textContent = `${m} (${cfg.days} days)`;
-
-      document.getElementById("tab-rajab").classList.toggle("active", m === "Rajab");
-      document.getElementById("tab-shaban").classList.toggle("active", m === "Sha'ban");
-      document.getElementById("tab-ramadan").classList.toggle("active", m === "Ramadan");
-
-      const grid = document.getElementById("calendarGrid");
-      grid.innerHTML = "";
-      for (let day = 1; day <= cfg.days; day++) {
-        const weekdayIndex = (day - 1) % 7; // 4 = Friday
-        const isFriday = weekdayIndex === 4;
-        const isSacred = day === 26 || day === 27;
-        const gDay = ((cfg.startGregDay + day - 2) % 28) + 1;
-        const div = document.createElement("div");
-        div.className = `cal-day ${isFriday ? "friday" : ""} ${isSacred ? "sacred" : ""}`;
-        div.innerHTML = `<strong>${day}${isSacred ? " ☀️" : ""}</strong><span>${gDay}/${cfg.gregMonth}</span>`;
-        grid.appendChild(div);
-      }
-    }
-
-    // Vision / Reflections (only Host sees everyone's reflections)
-    function submitReflection() {
-      const input = document.getElementById("reflectionInput");
-      const text = input.value.trim();
-      if (!text) return;
-      const author = (state.currentUserEmail || "anonymous").trim().toLowerCase();
-      state.reflections.unshift({
-        id: "r_" + Date.now(),
-        author,
-        text,
-        date: new Date().toLocaleDateString()
-      });
-      input.value = "";
-      saveState();
-      renderReflections();
-    }
-
-    function renderReflections() {
-      const box = document.getElementById("reflectionsList");
-      const currentAuthor = (state.currentUserEmail || "anonymous").trim().toLowerCase();
-      const visible = isHost()
-        ? state.reflections
-        : state.reflections.filter((r) => r.author === currentAuthor);
-
-      if (!visible.length) {
-        box.innerHTML = `<div class="card"><span class="muted">No reflections yet.</span></div>`;
-        return;
-      }
-
-      box.innerHTML = visible.map((r) => `
-        <div class="card">
-          <div class="row-between" style="margin-bottom:6px;">
-            <strong style="color:var(--gold); font-size:13px;">${isHost() ? escapeHtml(r.author) : "Your reflection"}</strong>
-            <span class="muted">${escapeHtml(r.date)}</span>
-          </div>
-          <p style="white-space:pre-wrap;">${escapeHtml(r.text)}</p>
-        </div>
-      `).join("");
-    }
-
-    // Profile & Role
-    function setAvatar(emoji) {
-      state.avatar = emoji;
-      saveState();
-      renderAll();
-    }
-
-    function signInUser() {
-      const val = document.getElementById("userEmailInput").value.trim();
-      if (!val) return;
-      state.currentUserEmail = val;
-      saveState();
-      renderAll();
-    }
-
-    function signOutUser() {
-      state.currentUserEmail = "member@kesteshka.local";
-      saveState();
-      renderAll();
-    }
-
-    function renderAll() {
-      const stats = computeStats();
-      const hostMode = isHost();
-
-      document.querySelectorAll(".host-only").forEach((el) => {
-        el.classList.toggle("hidden", !hostMode);
-      });
-
-      document.getElementById("rolePill").innerHTML = `Role: <strong>${hostMode ? "Host" : "Member"}</strong>`;
-      document.getElementById("overallPctText").textContent = `${stats.pct}% of the challenge`;
-      document.getElementById("totalPtsText").textContent = `${stats.pts} total pts`;
-      document.getElementById("overallBar").style.width = `${stats.pct}%`;
-      document.getElementById("statsLine").textContent = `Today: ${stats.pts} · Days active: 1 · Streak: 1 🔥`;
-
-      // Community
-      document.getElementById("commPct").textContent = `${stats.pct}%`;
-      document.getElementById("commBar").style.width = `${stats.pct}%`;
-      document.getElementById("commRank").textContent = `Level ${stats.level} · ${stats.levelName} · Rank 1/1`;
-      const orbTranslateY = -Math.round((stats.pct / 100) * 120);
-      document.getElementById("goldenOrb").style.transform = `translateY(${orbTranslateY}px)`;
-      document.getElementById("leaderboardBox").innerHTML = `
-        <div class="row-between">
-          <strong>1 Participant 01 · L${stats.level} ${stats.levelName}</strong>
-          <strong style="color:var(--gold);">${stats.pct}%</strong>
-        </div>
-      `;
-
-      // Profile
-      document.getElementById("profileAvatarBadge").textContent = state.avatar;
-      document.getElementById("profileSubtitle").textContent =
-        `Level ${stats.level} · ${stats.levelName} · ${stats.pts} pts · 1 🔥 streak`;
-      document.getElementById("sessionInfo").textContent =
-        `Signed in as ${state.currentUserEmail} · ${hostMode ? "host" : "member"}`;
-
-      const badgeDefs = [
-        { name: "First deed", unlocked: stats.pts > 0 },
-        { name: "3-day streak", unlocked: stats.pct >= 20 },
-        { name: "7-day streak", unlocked: stats.pct >= 40 },
-        { name: "1000 points", unlocked: stats.pts >= 1000 },
-        { name: "Challenge complete", unlocked: stats.pct >= 100 }
-      ];
-      document.getElementById("badgesBox").innerHTML = badgeDefs.map((b) =>
-        `<span class="badge-chip ${b.unlocked ? "unlocked" : ""}">${b.unlocked ? "●" : "○"} ${b.name}</span>`
-      ).join("");
-
-      renderChecklistCards();
-      renderJournal();
-      renderCalendar();
-      renderReflections();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replaceAll("'", "&#39;");
-    }
-
-    renderAll();
-  </script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gryffindor Checklist</title>
+<link rel="preconnect" href="https://www.gstatic.com"><meta name="theme-color" content="#2a0a12"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+:root{--g:#e0b34f;--tx:#f3e7da;--mu:#b8a0b0;--cd:#430f1c;--ln:#6b2335;--nv:#1a060d}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:16px/1.45 system-ui,-apple-system,sans-serif;background:linear-gradient(#0000,#16050b 85%) fixed,repeating-conic-gradient(#4a1521 0 25%,#3b0e19 0 50%) 0 0/56px 56px fixed #2a0a12;padding-bottom:100px;min-height:100vh}
+main{max-width:640px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;color:var(--g);font-weight:600;margin:.3em 0}
+h1{font-size:2rem}h2{font-size:1.5rem}
+.hd{text-align:center;margin:8px 0 18px}
+.ic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#6b2335,#8a5a1c);font-size:34px}.hero{display:block;margin:0 auto;max-width:320px}
+.sub,.mu{color:var(--mu)}.sub{font-style:italic}.mu{font-size:14px}.gd{color:var(--g);font-weight:600}
+.c{background:linear-gradient(160deg,#4d1424,#36101c);border:1px solid #a8803a66;border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0006}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar{height:10px;background:#1c0610;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--g);border-radius:6px;transition:width .5s}
+button{background:var(--g);color:#2a0a12;border:0;border-radius:14px;padding:12px 18px;font:600 16px system-ui;cursor:pointer}
+button.s{background:#3a1626;color:var(--g)}button:disabled{opacity:.5}
+input,textarea{width:100%;background:#1c0610;color:var(--tx);border:1px solid #6b2335;border-radius:14px;padding:12px;font:inherit}
+a{color:var(--g);cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--nv);border-top:1px solid #a8803a55;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:10px 0;font-size:12px;color:#b8a0b0}
+nav a.on{color:var(--g)}nav b{display:block;font-size:24px;font-weight:400}
+.sc{min-width:150px;background:linear-gradient(#4d1424,#2a0a12);border:1px solid #a8803a66;border-radius:20px;padding:12px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal div{border:1px solid var(--ln);border-radius:12px;min-height:58px;padding:4px 6px;background:#2a0b17;font-weight:700;cursor:pointer}
+.cal small{display:block;color:var(--mu);font-weight:400;font-size:11px}
+.cal .sa{background:#5e2b2c;border-color:var(--g)}.cal .fr{box-shadow:inset 0 0 0 2px #1f7a5a;border-color:#1f7a5a}.cal .sa.fr{border-color:var(--g)}
+#sky{position:relative;height:340px;border-radius:24px;border:1px solid #a8803a66;background:radial-gradient(#ffffffaa 1px,#0000 1.6px) 0 0/54px 54px,radial-gradient(#ffe9a877 1px,#0000 1.6px) 27px 27px/54px 54px,linear-gradient(#14050c,#3a1030 60%,#7a3b2c);overflow:hidden}
+.lv{position:absolute;left:0;right:0;height:0;border-top:1px dashed #e0b34f44}.lv span{position:absolute;left:12px;bottom:3px;font-size:12px;color:#e8cf9a}
+.ball{position:absolute;width:34px;height:42px;margin-left:-17px;transition:bottom 3s cubic-bezier(.25,.8,.25,1);animation:fl 3.4s ease-in-out infinite}
+.ball svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px #ffd96aaa)}
+.me{width:50px;height:61px;margin-left:-25px;z-index:2}.me svg{filter:drop-shadow(0 0 14px #ffe08a)}
+.wl{transform-origin:17px 30px;animation:fp .9s ease-in-out infinite}.wr{transform-origin:27px 30px;animation:fp .9s ease-in-out infinite reverse}
+@keyframes fp{50%{transform:rotate(-14deg)}}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.cal svg{vertical-align:-2px;margin-left:2px}
+.bd{display:inline-block;background:#2a0b17;border:1px solid var(--ln);border-radius:20px;padding:4px 10px;margin:3px 2px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.ball,.wl,.wr{animation:none}.ball{transition:none}}
+</style></head><body>
+<main id="m"></main><nav id="n"></nav>
+<script type="module">
+// ===== SETTINGS =====
+const CFG={apiKey:"AIzaSyApjil0kSMF_v4F54W-PdRxlrpgTIX2pUw",authDomain:"gryffindor-checklis.firebaseapp.com",projectId:"gryffindor-checklis",appId:"1:345823208242:web:cf565b41a618841ee46d2b"};
+const HOST="anelsagintay@gmail.com",START="2026-12-09";
+const K="kesteshka_space_v1";
+// =====================
+const $=s=>document.querySelector(s),
+esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),
+today=()=>new Date().toLocaleDateString("sv"),
+wk=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString("sv")};
+const HERO=`<svg class=hero viewBox="0 0 320 150" aria-hidden=true><defs><radialGradient id=hg cx=50% cy=100% r=70%><stop offset=0 stop-color="#ffd96a" stop-opacity=.5 /><stop offset=1 stop-color="#ffd96a" stop-opacity=0 /></radialGradient><linearGradient id=ha x1=0 x2=1><stop offset=0 stop-color="#8a5a1c" /><stop offset=.5 stop-color="#ffe9a8" /><stop offset=1 stop-color="#8a5a1c" /></linearGradient><mask id=mk><rect width=320 height=150 fill="#fff" /><circle cx=171 cy=56 r=17 fill="#000" /></mask><path id=st d="M0-8Q0 0 8 0Q0 0 0 8Q0 0-8 0Q0 0 0-8z" /></defs><ellipse cx=160 cy=142 rx=150 ry=92 fill="url(#hg)" /><path d="M16 140C66 34 254 34 304 140" fill=none stroke="url(#ha)" stroke-width=3 stroke-linecap=round /><path d="M42 140C88 64 232 64 278 140" fill=none stroke="#e0b34f" stroke-opacity=.4 stroke-width=1.5 /><path d="M70 140C104 92 216 92 250 140" fill=none stroke="#e0b34f" stroke-opacity=.22 stroke-width=1 /><circle cx=160 cy=64 r=20 fill="#ffe9a8" mask="url(#mk)" /><g fill="#ffe9a8"><use href="#st" transform="translate(64 50) scale(1.1)" /><use href="#st" transform="translate(252 44) scale(.9)" /><use href="#st" transform="translate(112 22) scale(.7)" /><use href="#st" transform="translate(212 24) scale(1.2)" /><use href="#st" transform="translate(30 92) scale(.6)" /><use href="#st" transform="translate(292 96) scale(.65)" /><circle cx=88 cy=84 r=1.6 /><circle cx=232 cy=80 r=1.6 /><circle cx=160 cy=22 r=1.4 /><circle cx=136 cy=110 r=1.2 /><circle cx=190 cy=104 r=1.2 /></g></svg>`,
+IL=(i,z)=>`<svg width=${z} height=${z} viewBox="0 0 64 64" fill=none stroke="#e0b34f" stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true>${['<path d="M32 6v8M24 14h16M22 22c0-4 4-8 10-8s10 4 10 8v16c0 6-4 10-10 10s-10-4-10-10z" fill="#e0b34f22" /><path d="M26 24v22M38 24v22M32 48v6M28 56h8" /><circle cx=32 cy=32 r=4 fill="#ffe9a8" stroke=none />','<path d="M40 8a18 18 0 1 0 14 28A14 14 0 0 1 40 8z" fill="#e0b34f33" /><path d="M6 58c12-4 18-14 20-26" stroke-dasharray="2 5" /><path d="M26 32l-4 7M26 32l7 3" /><path d="M48 44l1.5 4 4 1.5-4 1.5L48 55l-1.5-4-4-1.5 4-1.5z" fill="#e0b34f" stroke=none />','<circle cx=32 cy=32 r=14 fill="#e0b34f33" /><circle cx=32 cy=32 r=22 stroke-dasharray="1 5" /><path d="M26 29a3 3 0 0 1 4 0M34 29a3 3 0 0 1 4 0M27 37q5 4 10 0" opacity=.7 />','<path d="M32 6l4.5 15.5L52 26l-15.5 4.5L32 46l-4.5-15.5L12 26l15.5-4.5z" fill="#e0b34f33" /><circle cx=32 cy=26 r=3 fill="#ffe9a8" stroke=none /><path d="M10 54h44M18 59h28" opacity=.5 />'][i]}</svg>`,
+ANG=`<svg viewBox="0 0 44 52"><defs><radialGradient id=ag cx=40% cy=35% r=70%><stop offset=0 stop-color="#fff6c8" /><stop offset=.6 stop-color="#ffd24d" /><stop offset=1 stop-color="#e0a020" /></radialGradient></defs><g class=wl><path d="M17 31C9 14 1 19 2 28c1 8 9 10 15 6z" fill="#fff" fill-opacity=.9 /></g><g class=wr><path d="M27 31c8-17 16-12 15-3-1 8-9 10-15 6z" fill="#fff" fill-opacity=.9 /></g><ellipse cx=22 cy=8 rx=9 ry=3 fill=none stroke="#fff0a0" stroke-width=2 /><circle cx=22 cy=31 r=12 fill="url(#ag)" /><circle cx=18.5 cy=30 r=1.3 fill="#6b3a10" /><circle cx=25.5 cy=30 r=1.3 fill="#6b3a10" /><path d="M19 34q3 3 6 0" fill=none stroke="#6b3a10" stroke-width=1.2 stroke-linecap=round /></svg>`;
+const DEF=[["Zikr 2",100,1],["Kitap",300,0],["Journal",12,0],["Vision",12,0]].map(([title,target,daily],o)=>({id:"d"+o,title,target,daily:!!daily,o}));
+const LV=["Beginner","Consistent","Dedicated","Devoted","Excellent"],lvl=p=>Math.min(5,Math.floor(p/20)+1),AV=["☪️","✦","☾","❂","✺"];
+const T=[["c","✅","Checklist"],["j","📖","Journal"],["k","📆","Calendar"],["u","✦","Community"],["v","☾","Vision"],["p","◉","Profile"]];
+const MO=[["Rajab","2026-12-10"],["Sha'ban","2027-01-09"],["Ramadan","2027-02-08"]];
+const SN=[[0,[1,2],"🏮","Laylat al-Ragha'ib","Night of Wishes","A blessed night at the start of Rajab."],[0,[26,27],"🌙","Laylat al-Mi'raj","Night of Ascension","A blessed night remembering the Prophet's Night Journey."],[1,[14,15],"🌕","Laylat al-Bara'ah","Night of Forgiveness","A night for prayer and seeking forgiveness."],[2,[26,27],"☀️","Laylat al-Qadr","Night of Power","The Night of Power, better than a thousand months."]];
+const mdate=(m,d)=>new Date(+new Date(MO[m][1]+"T00:00:00")+(d-1)*864e5),fm=d=>d.toLocaleDateString("en",{month:"short",day:"numeric"});
+let F,auth,db,S={user:null,deeds:DEF,data:{done:{},mine:[],av:0},posts:[],users:[],visions:[],vision:"",tab:"c",mon:0,sel:null,err:""};
+try{Object.assign(S.data,JSON.parse(localStorage.getItem(K)||"{}"))}catch{}
+const host=()=>S.user?.email===HOST,all=()=>S.deeds.concat(S.data.mine||[]),
+units=k=>Object.values(S.data.done[k]||{}).reduce((a,b)=>a+b,0),
+val=d=>d.daily?(S.data.done[today()]?.[d.id]||0):Object.values(S.data.done).reduce((a,x)=>a+(x[d.id]||0),0);
+function pct(){const days=Math.max(1,Math.floor((new Date(today())-new Date(START))/864e5)+1);let tot=0,got=0;
+  for(const d of all()){if(d.daily){for(let i=0;i<days;i++){const k=new Date(+new Date(START)+i*864e5).toISOString().slice(0,10);tot+=d.target;got+=Math.min(S.data.done[k]?.[d.id]||0,d.target)}}
+  else{tot+=d.target;got+=Math.min(Object.values(S.data.done).reduce((a,x)=>a+(x[d.id]||0),0),d.target)}}
+  return tot?Math.round(100*got/tot):0}
+function st(){const D=S.data.done,act=k=>units(k)>0;let s=0,d=new Date();if(!act(today()))d.setDate(d.getDate()-1);
+  while(act(d.toLocaleDateString("sv"))){s++;d.setDate(d.getDate()-1)}
+  let w=0;for(let i=0;i<=(new Date().getDay()+6)%7;i++){const x=new Date();x.setDate(x.getDate()-i);w+=units(x.toLocaleDateString("sv"))}
+  return{s,w,tot:Object.keys(D).reduce((a,k)=>a+units(k),0),td:units(today()),ad:Object.keys(D).filter(act).length}}
+async function save(){localStorage.setItem(K,JSON.stringify(S.data));render();if(!db)return;const p=pct();
+  await F.setDoc(F.doc(db,"data",S.user.uid),{done:S.data.done,mine:S.data.mine||[],av:S.data.av||0});
+  await F.setDoc(F.doc(db,"users",S.user.uid),{pct:p,pts:st().tot,av:S.data.av||0,joined:S.joined||Date.now()})}
+const row=d=>{const v=val(d),pc=Math.min(100,Math.round(100*v/d.target)),td=S.data.done[today()]?.[d.id]||0,mine=String(d.id).startsWith("m");
+  return`<div class=c><div class=row><b>${esc(d.title)}${d.daily?" · daily":""}</b><span class=gd>${v}/${d.target} — ${pc}%</span></div><div class=bar><i style="width:${pc}%"></i></div><div class=row><span class=mu>left ${Math.max(0,d.target-v)} · today ${td}${mine?` · <a onclick="A.rm('${d.id}')">remove</a>`:""}</span><span class=row style="gap:8px;flex-wrap:nowrap"><button class=s onclick="A.add('${d.id}',-1)">−</button><input id="n_${d.id}" type=number value=1 min=1 style="width:72px"><button onclick="A.add('${d.id}',1)">+ Add</button></span></div></div>`};
+const V={
+c(){const p=pct(),x=st();return`<div class=hd>${HERO}<h1>Gryffindor Checklist</h1><div class=sub>“Small consistent deeds are beloved to Allah.”</div></div>
+<div class=c><div class=row><b class=gd style="font-size:1.3rem">${p}% of the challenge</b><b class=gd>${x.tot} total pts</b></div><div class=bar><i style="width:${p}%"></i></div><div class=mu>Today: ${x.td} · This week: ${x.w} units · Days active: ${x.ad}/90 · Streak: ${x.s} 🔥</div></div>`+
+  all().map(row).join("")+`<p class=mu>Enter the amount you did today and press + Add; totals add up automatically. − undoes that amount from today. Daily deeds restart every day; the overall percentage counts the whole challenge.</p>
+<div class=c><b class=gd>Add your own deed</b><input id=mt placeholder="Name of your deed" style="margin:8px 0"><input id=mg type=number min=1 placeholder="Target number (optional)"><p><button onclick="A.mine()">+ Add your own deed</button></p></div>`},
+j(){return`<div class=hd><div class=ic style="background:none">📖</div><h1>Journal</h1><div class=sub>One article each week. Read it, do the tasks, reflect.</div></div>`+
+  (host()?`<div class=c><b class=gd>New post</b><textarea id=pt rows=3 placeholder="Text" style="margin:8px 0"></textarea><input id=pl placeholder="Link (optional)" style="margin-bottom:8px"><input id=pf type=file accept="image/*"><p><button id=pb onclick="A.post()">Send</button></p></div>`:"")+
+  (S.posts.length?S.posts.map(p=>`<div class=c>${/^data:image\//.test(p.img||"")?`<img src="${p.img}" alt="" style="width:100%;border-radius:14px">`:""}<div style="white-space:pre-wrap;margin-top:8px">${esc(p.text)}</div>${p.link?`<p><a href="${esc(p.link)}" target=_blank rel=noopener>Open link</a></p>`:""}<div class=mu>${new Date(p.ts).toLocaleDateString("en")}${host()?` · <a onclick="A.dp('${p.id}')">delete</a>`:""}</div></div>`).join(""):`<div class=c>The first article will appear here soon, in shaa Allah.</div>`)},
+k(){const m=S.mon,off=(mdate(m,1).getDay()+6)%7,n=new Date(today()+"T00:00:00"),
+  nx=SN.map(s=>({s,dt:mdate(s[0],s[1][0])})).filter(o=>o.dt>=n).sort((a,b)=>a.dt-b.dt)[0],dd=o=>Math.round((o.dt-n)/864e5);
+  let g="MTWTFSS".split("").map(l=>`<span class=mu style="text-align:center">${l}</span>`).join("")+"<i></i>".repeat(off);
+  for(let d=1;d<=30;d++){const dt=mdate(m,d),sn=SN.find(s=>s[0]==m&&s[1].includes(d));g+=`<div class="${sn?"sa ":""}${dt.getDay()==5?"fr":""}" onclick="A.sel(${m},${d})">${d}${sn?IL(SN.indexOf(sn),14):""}<small>${dt.getDate()}/${dt.getMonth()+1}</small></div>`}
+  let det="";if(S.sel){const[sm,sd]=S.sel,sn=SN.find(s=>s[0]==sm&&s[1].includes(sd)),dt=mdate(sm,sd);
+    det=`<div class=c><b class=gd>${sd} ${MO[sm][0]} · ${dt.toLocaleDateString("en",{weekday:"short",month:"short",day:"2-digit",year:"numeric"})}</b>${dt.getDay()==5?"<p>Friday (Jumu’ah) — a blessed day.</p>":""}${sn?`<div style="text-align:center">${IL(SN.indexOf(sn),96)}</div><h2 style="text-align:center">${sn[3]} · ${sn[4]}</h2><p>${sn[1][0]}–${sn[1][1]} ${MO[sm][0]} 1448. ${sn[5]}</p>`:""}</div>`}
+  return`<h1 style="text-align:center">Calendar</h1>${nx?`<div class=c>Next: <b>${nx.s[3]} · ${nx.s[4]}</b> in ${dd(nx)} days</div>`:""}<h2>Sacred Nights</h2>
+<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">${SN.map(s=>{const o={dt:mdate(s[0],s[1][0])};return`<div class=sc><div>${IL(SN.indexOf(s),64)}</div><div class=gd>${s[3]}</div><div>${s[4]}</div><div class=mu>${fm(o.dt)}–${fm(mdate(s[0],s[1][1]))}</div><div class=mu>in ${dd(o)} days</div></div>`}).join("")}</div>
+<div class=row style="margin:12px 0;flex-wrap:nowrap">${MO.map((x,i)=>`<button style="flex:1;padding:12px 4px" class="${m==i?"":"s"}" onclick="A.mon(${i})">${x[0]}</button>`).join("")}</div>
+<div class=c><div class=cal>${g}</div><p class=mu>Big number = Hijri day · small = Gregorian · green = Friday · gold = sacred night. Dates are calculated (Umm al-Qura) and may shift by a day with moon sighting.</p></div>${det}`},
+u(){const ids=[...S.users].sort((a,b)=>(a.joined||0)-(b.joined||0)||(a.id>b.id?1:-1)).map(u=>u.id),lab=id=>"Participant "+String(ids.indexOf(id)+1).padStart(2,"0"),me=S.user.uid,p=pct(),L=lvl(p),rank=[...S.users].sort((a,b)=>b.pct-a.pct);
+  const seen=+localStorage.getItem(K+"_seen")||0,B=q=>6+q*.78,
+  sky=LV.map((n,i)=>`<div class=lv style="bottom:${B(i*20)}%"><span>L${i+1} ${n}</span></div>`).join("")+rank.map(u=>{const mi=u.id==me;return`<span class="ball ${mi?"me":""}" data-b="${B(mi?p:u.pct)}" style="left:${12+ids.indexOf(u.id)*23%76}%;bottom:${B(mi?seen:u.pct)}%">${ANG}</span>`}).join("");
+  setTimeout(()=>localStorage.setItem(K+"_seen",p),0);
+  return`<h1 style="text-align:center">Community Challenge</h1><p class=sub style="text-align:center">Anonymous — only you know which one is you.</p>
+<div class=c style="border-color:var(--g)"><div class=row><b>${lab(me)} (you)</b><b class=gd>${p}%</b></div><div class=mu>Level ${L} · ${LV[L-1]} · Rank ${Math.max(1,rank.findIndex(u=>u.id==me)+1)}/${Math.max(1,rank.length)}</div><div class=bar><i style="width:${p%20*5}%"></i></div><div class=mu>${L<5?`${20-p%20}% to ${LV[L]}`:"Top level reached"}</div></div>
+<h2>The Golden Sky</h2><div id=sky>${sky}</div><p class=mu>Each little golden angel is a participant, nameless. As your progress grows, yours flies up the levels. The bigger, glowing one is you.</p><h2>Leaderboard</h2>`+
+  rank.map((u,i)=>`<div class=c><div class=row><b>${i+1} ${lab(u.id)} <span class=mu>L${lvl(u.pct)} ${LV[lvl(u.pct)-1]}</span></b><b class=gd>${u.pct}%</b></div><div class=bar><i style="width:${u.pct}%"></i></div></div>`).join("")},
+v(){const lock=!!S.vision;return`<div class=hd><div class=ic style="background:none">☾</div><h1>Vision</h1><div class=sub>Once a week: write your reflection.</div></div><div class=c><textarea id=vt rows=7 ${lock?"disabled":""} placeholder="This week I noticed…">${esc(S.vision)}</textarea>${lock?"<p class=mu>Sent. You can write again from Monday.</p>":`<p><button onclick="A.vis()">Send</button></p>`}</div>`+
+  (host()?`<h2>Reflections this week</h2>`+(S.visions.filter(x=>x.week==wk()).map(x=>`<div class=c><b class=gd>${esc(x.name)}</b><div style="white-space:pre-wrap">${esc(x.text)}</div></div>`).join("")||`<div class=c>No reflections yet.</div>`):"")},
+p(){const x=st(),p=pct(),L=lvl(p),av=S.data.av||0,days=Object.keys(S.data.done).filter(k=>units(k)>0).sort(),mon=new Date();mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+  const bars=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const u=units(d.toLocaleDateString("sv"));return`<div style="flex:1;text-align:center"><div style="height:80px;display:flex;align-items:flex-end"><div style="width:100%;height:${Math.min(100,u*4)}%;min-height:3px;background:var(--g);border-radius:4px"></div></div><div class=mu>${d.getDate()}</div></div>`}).join("");
+  const B=[["First deed",x.tot>0],["3-day streak",x.s>=3],["7-day streak",x.s>=7],["1000 points",x.tot>=1000],["Challenge complete",p>=100]];
+  return`<div class=hd><div class=ic>${AV[av]}</div><h1>My profile</h1><div class=mu>Level ${L} · ${LV[L-1]} · ${x.tot} pts · ${x.s} 🔥 streak</div></div>
+<div class=c><h2>Avatar</h2><div class=row style="justify-content:flex-start">${AV.map((a,i)=>`<button class="${i==av?"":"s"}" onclick="A.av(${i})">${a}</button>`).join("")}</div></div>
+<div class=c><h2>This week</h2><div class=row style="flex-wrap:nowrap;gap:6px;align-items:flex-end">${bars}</div></div>
+<div class=c><h2>Badges</h2>${B.map(([n,ok])=>`<span class=bd style="opacity:${ok?1:.45}">${ok?"●":"○"} ${n}</span>`).join("")}</div>
+<div class=c><h2>Active days (${days.length})</h2><div class=mu>${days.join(" · ")||"—"}</div></div>
+<p class=mu>Signed in as ${esc(S.user.email)}${host()?" · host":""}</p><button onclick="A.out()">Sign out</button>`+
+  (host()?`<h2 style="margin-top:24px">Checklist for everyone</h2>`+S.deeds.map(d=>`<div class=c><input value="${esc(d.title)}" onchange="A.ed('${d.id}','title',this.value)"><div class=row style="margin-top:8px"><input type=number min=1 value=${+d.target} style="width:90px" onchange="A.ed('${d.id}','target',Math.max(1,+this.value))"><label><input type=checkbox style="width:auto" ${d.daily?"checked":""} onchange="A.ed('${d.id}','daily',this.checked)"> every day</label><button class=s onclick="A.del('${d.id}')">✕</button></div></div>`).join("")+`<button onclick="A.mk()">+ New deed</button>`:"")}
+};
+function render(){const m=$("#m");
+  if(!S.user){const inapp=/Instagram|FBAN|FBAV|Telegram|; wv\)/i.test(navigator.userAgent);
+    m.innerHTML=`<div class=hd style="margin-top:14vh">${HERO}<h1>Gryffindor Checklist</h1><div class=sub>“Small consistent deeds are beloved to Allah.”</div></div>${inapp?"<p class=c>Please open this site in Safari or Chrome: Google sign-in does not work inside in-app browsers.</p>":""}<p style="text-align:center"><button id=lg onclick="A.login()" ${F?"":"disabled"}>${F?"Continue with Google":"Loading…"}</button></p><p style="color:#f0a0a0;text-align:center">${esc(S.err)}</p>`;$("#n").innerHTML="";return}
+  $("#n").innerHTML=T.map(([k,i,n])=>`<a class="${S.tab==k?"on":""}" onclick="A.tab('${k}')"><b>${i}</b>${n}</a>`).join("");m.innerHTML=V[S.tab]();if(S.tab=="u")requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".ball[data-b]").forEach(e=>e.style.bottom=e.dataset.b+"%")))}
+const soft=()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()},
+watch=(c,fn)=>F.onSnapshot(F.collection(db,c),s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));soft()});
+async function load(){const id=S.user.uid,d=await F.getDoc(F.doc(db,"data",id));
+  S.data=d.exists()?{done:{},mine:[],av:0,...d.data()}:{done:{},mine:[],av:0};localStorage.setItem(K,JSON.stringify(S.data));
+  const ud=await F.getDoc(F.doc(db,"users",id));S.joined=ud.exists()&&ud.data().joined?ud.data().joined:Date.now();
+  if(!ud.exists()||!ud.data().joined)await F.setDoc(F.doc(db,"users",id),{pct:pct(),pts:st().tot,av:S.data.av||0,joined:S.joined},{merge:true});
+  const v=await F.getDoc(F.doc(db,"visions",id+"_"+wk()));S.vision=v.exists()?v.data().text:"";
+  watch("deeds",a=>{if(!a.length&&host())DEF.forEach(x=>F.setDoc(F.doc(db,"deeds",x.id),x));const g=a.filter(x=>x.title&&x.target);S.deeds=g.length?g.sort((x,y)=>(x.o||0)-(y.o||0)):DEF});
+  watch("posts",a=>S.posts=a.sort((x,y)=>y.ts-x.ts));watch("users",a=>S.users=a);
+  if(host())watch("visions",a=>S.visions=a);render()}
+const shrink=f=>new Promise(r=>{const i=new Image;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};i.src=URL.createObjectURL(f)});
+const A=window.A={
+  tab(t){S.tab=t;render()},sel(m,d){S.sel=[m,d];render()},mon(i){S.mon=i;S.sel=null;render()},av(i){S.data.av=i;save()},
+  add(id,s){const n=Math.max(1,+($("#n_"+id)?.value)||1),x=S.data.done[today()]??={};x[id]=Math.max(0,(x[id]||0)+s*n);save()},
+  mine(){const t=$("#mt").value.trim();if(!t)return;(S.data.mine??=[]).push({id:"m"+Date.now(),title:t,target:Math.max(1,+$("#mg").value||1),daily:false});save()},
+  rm(id){S.data.mine=(S.data.mine||[]).filter(d=>d.id!=id);save()},
+  async post(){const text=$("#pt").value.trim(),l=$("#pl").value.trim(),f=$("#pf").files[0];if(!text&&!l&&!f)return;$("#pb").disabled=true;
+    await F.addDoc(F.collection(db,"posts"),{text,link:/^https?:\/\//.test(l)?l:"",img:f?await shrink(f):"",ts:Date.now()});render()},
+  dp(id){if(confirm("Delete post?"))F.deleteDoc(F.doc(db,"posts",id))},
+  async vis(){const text=$("#vt").value.trim();if(!text)return;
+    await F.setDoc(F.doc(db,"visions",S.user.uid+"_"+wk()),{text,name:S.user.displayName||"",week:wk(),uid:S.user.uid});S.vision=text;render()},
+  ed(id,k,v){F.updateDoc(F.doc(db,"deeds",id),{[k]:v})},
+  del(id){if(confirm("Delete deed?"))F.deleteDoc(F.doc(db,"deeds",id))},
+  mk(){F.addDoc(F.collection(db,"deeds"),{title:"New deed",target:1,daily:true,o:Date.now()})},
+  login(){const p=new F.GoogleAuthProvider();$("#lg").disabled=true;S.err="";
+    F.signInWithPopup(auth,p).catch(e=>{if(/popup-blocked|operation-not-supported/.test(e.code))return F.signInWithRedirect(auth,p);S.err=e.code;render()})},
+  out(){localStorage.removeItem(K);S.data={done:{},mine:[],av:0};S.vision="";F.signOut(auth)}
+};
+render();
+(async()=>{const u=n=>`https://www.gstatic.com/firebasejs/10.14.1/firebase-${n}.js`;
+  const[a,b,c]=await Promise.all([import(u("app")),import(u("auth")),import(u("firestore"))]);
+  F={...b,...c};const app=a.initializeApp(CFG);auth=F.getAuth(app);db=F.getFirestore(app);render();
+  await F.getRedirectResult(auth).catch(e=>{S.err=e.code});
+  F.onAuthStateChanged(auth,x=>{S.user=x;x?load():render()})})();
+</script></body></html>
